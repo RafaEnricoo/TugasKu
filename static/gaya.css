@@ -2,7 +2,7 @@
 [data-testid="stMainBlockContainer"]{max-width:none;padding:5.250rem var(--tepi) 4rem}
 [data-testid="stHeader"]{background:#fff;border-bottom:1px solid var(--garis)}
 [data-testid="stToolbar"]{padding-left:var(--tepi);padding-right:var(--tepi)}
-[data-testid="stHeaderLogo"]{margin-left:-1rem}
+[data-testid="stHeaderLogo"]{margin-left:-1rem;height:2.500rem;max-width:none}
 h1,h2{font-family:Bricolage,sans-serif;letter-spacing:-.02em;color:var(--tinta)}
 h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 
