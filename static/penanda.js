@@ -132,13 +132,13 @@ export default function ({ parentElement, setTriggerValue }) {
       sessionStorage.removeItem(KUNCI)
       document.tkBunyi?.()
       wadah.hidden = true
-      setTriggerValue('usai', { id: s.id, menit: s.menit })
+      if (!s.istirahat) setTriggerValue('usai', { id: s.id, menit: s.menit })
       return
     }
     const detik = Math.ceil(ms / 1000)
     waktu.textContent = `${Math.floor(detik / 60)}:${String(detik % 60).padStart(2, '0')}`
-    waktu.title = s.nama
-    waktu.setAttribute('aria-label', `Buka halaman Fokus: ${s.nama}`)
+    waktu.title = s.istirahat ? 'Istirahat' : s.nama
+    waktu.setAttribute('aria-label', `Buka halaman Fokus: ${waktu.title}`)
     putar.title = s.berakhir ? 'Jeda timer' : 'Lanjutkan timer'
     putar.setAttribute('aria-label', putar.title)
     wadah.classList.toggle('jalan', Boolean(s.berakhir))

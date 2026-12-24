@@ -11,12 +11,12 @@ semua = manajer.semua()
 aktif = [x for x in semua if not x.selesai]
 kini = hari_ini()
 
-t.kepala("Fokus", "Pilih satu tugas, nyalakan timer, kerjakan sampai bunyi" if aktif else "")
-if not semua:
-    t.kosong()
-    st.stop()
 if not aktif:
-    st.html('<p class="tk-hampa">Semua tugas sudah selesai.</p>')
+    t.kepala("Fokus")
+    if semua:
+        st.html('<p class="tk-hampa">Semua tugas sudah selesai.</p>')
+    else:
+        t.kosong()
     st.stop()
 
 nama = {x.id: f"{x.matkul}: {x.deskripsi}" for x in aktif}
@@ -26,26 +26,66 @@ if awal in nama:
 elif st.session_state.get("tugas_fokus") not in nama:
     st.session_state.tugas_fokus = aktif[0].id
 
-kiri, kanan = st.columns([3, 2], gap="large")
-with kanan:
-    pilihan = st.selectbox("Tugas yang dikerjakan", list(nama), format_func=nama.get, key="tugas_fokus")
-    tugas = manajer.cari(pilihan)
+
+def pilih_tugas() -> None:
+    st.selectbox(
+        "Tugas yang dikerjakan", list(nama), format_func=nama.get, key="tugas_fokus",
+        label_visibility="collapsed", width=460,
+    )  # fmt: skip
+
+
+t.kepala("Fokus", "Satu tugas, satu timer, kerjakan sampai bunyi", pilih_tugas)
+tugas = manajer.cari(st.session_state.tugas_fokus)
+warna = t.warna_matkul()
+t.komponen("fokus")(
+    key="timer",
+    data={
+        "id": tugas.id,
+        "nama": nama[tugas.id],
+        "matkul": tugas.matkul,
+        "tugas": tugas.deskripsi,
+        "warna": warna[tugas.matkul],
+    },
+    on_usai_change=lambda: t.catat_fokus("timer"),
+)
+
+hari = [kini - datetime.timedelta(days=n) for n in range(6, -1, -1)]
+sesi = [s for s in manajer.sesi_fokus(hari[0]) if s.tanggal <= kini]
+sesi_kini = [s for s in sesi if s.tanggal == kini]
+deskripsi = {x.id: x.deskripsi for x in semua}
+
+
+def daftar_sesi() -> str:
+    if not sesi_kini:
+        return '<p class="tk-hampa">Belum ada sesi. Sesi pertamamu akan muncul di sini.</p>'
+    baris = "".join(
+        f'<li style="--w:{warna.get(s.matkul, t.WARNA_LAIN)}"><span><b>{escape(s.matkul)}</b>'
+        f"{escape(deskripsi.get(s.id_tugas, 'Tugas sudah dihapus'))}</span><em>{s.menit} menit</em></li>"
+        for s in reversed(sesi_kini)
+    )
+    return f'<ul class="tk-sesi">{baris}</ul>'
+
+
+def grafik_pekan() -> str:
+    menit = [sum(s.menit for s in sesi if s.tanggal == d) for d in hari]
+    puncak = max(*menit, 1)
+    batang = "".join(
+        f'<li class="{"kini" if d == kini else ""}"><b>{m or ""}</b><i style="height:{100 * m / puncak:.0f}%"></i>'
+        f"<span>{t.HARI[d.weekday()][:3]}</span></li>"
+        for d, m in zip(hari, menit)
+    )
+    return f'<ol class="tk-pekan" aria-label="Menit belajar tujuh hari terakhir">{batang}</ol>'
+
+
+langkah, kolom_hari, pekan = st.columns(3, gap="medium")
+with langkah, st.container(key="fokus-langkah", height="stretch"):
+    st.html("<h2>Yang harus dikerjakan</h2>")
     t.rincian(tugas)
     st.button(
-        "Tandai selesai", icon=":material/check:", key=f"selesai-{tugas.id}",
+        "Tandai tugas selesai", icon=":material/check:", key=f"selesai-{tugas.id}",
         on_click=t.aksi_status, args=(tugas.id, "Complete"),
     )  # fmt: skip
-with kiri:
-    t.komponen("fokus")(
-        key="timer",
-        data={"id": tugas.id, "nama": nama[tugas.id]},
-        on_usai_change=lambda: t.catat_fokus("timer"),
-    )
-    sesi = [s for s in manajer.sesi_fokus(kini - datetime.timedelta(days=6)) if s.tanggal <= kini]
-    sesi_kini = [s for s in sesi if s.tanggal == kini]
-    st.html(
-        '<div class="tk-angka">'
-        f"<div><b>{sum(s.menit for s in sesi_kini)}</b>menit hari ini</div>"
-        f"<div><b>{len(sesi_kini)}</b>sesi hari ini</div>"
-        f"<div><b>{sum(s.menit for s in sesi)}</b>menit 7 hari terakhir</div></div>"
-    )
+with kolom_hari, st.container(key="fokus-hari", height="stretch"):
+    st.html(f"<h2>Hari ini<span>{sum(s.menit for s in sesi_kini)} menit</span></h2>{daftar_sesi()}")
+with pekan, st.container(key="fokus-pekan", height="stretch"):
+    st.html(f"<h2>7 hari terakhir<span>{sum(s.menit for s in sesi)} menit</span></h2>{grafik_pekan()}")

@@ -2,6 +2,7 @@
 // saat halaman dimuat ulang atau pengguna membuka menu lain.
 const KUNCI = 'tugasku-fokus'
 const PILIHAN = [15, 25, 50]
+const ISTIRAHAT = 5
 const baca = () => JSON.parse(sessionStorage.getItem(KUNCI) || 'null')
 const simpan = (s) => (s ? sessionStorage.setItem(KUNCI, JSON.stringify(s)) : sessionStorage.removeItem(KUNCI))
 const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
@@ -25,20 +26,34 @@ function bunyikan() {
   })
 }
 
+const PENSIL = `<svg viewBox="0 0 150 20" aria-hidden="true">
+  <path d="M0 10 21 1.500v17z" fill="#EBCFA0"/><path d="M0 10 21 13v5.500z" fill="#D3B27D"/><path d="M0 10 7 7.200v5.600z" fill="#14231E"/>
+  <path d="M20 1.500q4 1.500 0 5.700h102V1.500z" fill="#FFD75E"/><path d="M20 7.200q4 2.800 0 5.600h102V7.200z" fill="#F7C437"/><path d="M20 12.800q4 3 0 5.700h102v-5.700z" fill="#D9A31C"/>
+  <path d="M122 1.500h13v17h-13z" fill="#C3CFC8"/><path d="M126 1.500v17M131 1.500v17" stroke="#8FA199" stroke-width="1.500"/>
+  <path d="M135 1.500h8a7 7 0 0 1 7 7v3a7 7 0 0 1-7 7h-8z" fill="#E58B7B"/><path d="M135 12.800h14.800a7 7 0 0 1-6.800 5.700h-8z" fill="#C96F60"/></svg>`
+
+const LAYAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'
+
+function kerangka() {
+  const pilihan = PILIHAN.map((m) => `<button data-menit="${m}">${m} menit</button>`).join('')
+  return `
+    <div class="tk-timer-atas"><span class="tk-timer-matkul"></span><button class="layar" title="Layar penuh" aria-label="Layar penuh">${LAYAR}</button></div>
+    <p class="tk-timer-tugas"></p>
+    <div class="tk-timer-angka" role="timer"></div>
+    <div class="tk-rol" aria-hidden="true"><div class="gores"></div><div class="pensil">${PENSIL}</div><ol></ol></div>
+    <div class="tk-timer-aksi">
+      <div class="tk-timer-pilih" role="group" aria-label="Lama belajar">${pilihan}<button data-menit="${ISTIRAHAT}">Istirahat ${ISTIRAHAT}</button></div>
+      <button class="akhiri"></button><button class="utama"></button>
+    </div>`
+}
+
 export default function ({ data, parentElement, setTriggerValue }) {
   parentElement.tkBersih?.()
   let wadah = parentElement.querySelector('.tk-timer')
   if (!wadah) {
     wadah = document.createElement('div')
     wadah.className = 'tk-timer'
-    wadah.innerHTML = `
-      <p class="tk-timer-tugas"></p>
-      <div class="tk-timer-angka" role="timer"></div>
-      <div class="tk-timer-bar"><i></i></div>
-      <div class="tk-timer-pilih" role="group" aria-label="Lama belajar">
-        ${PILIHAN.map((m) => `<button data-menit="${m}">${m} menit</button>`).join('')}
-      </div>
-      <div class="tk-timer-aksi"><button class="utama"></button><button class="akhiri">Akhiri dan catat</button></div>`
+    wadah.innerHTML = kerangka()
     parentElement.append(wadah)
   }
   const cari = (q) => wadah.querySelector(q)
@@ -48,19 +63,20 @@ export default function ({ data, parentElement, setTriggerValue }) {
     const lama = Math.round((s.menit * 60000 - sisa(s)) / 60000)
     simpan(null)
     if (selesai) document.tkBunyi?.()
-    setTriggerValue('usai', { id: s.id, menit: lama })
+    if (!s.istirahat) setTriggerValue('usai', { id: s.id, menit: lama })
   }
 
-  function gambar() {
-    let s = baca()
-    if (s?.berakhir && sisa(s) === 0) {
-      catat(s, true)
-      s = null
-    }
-    const ms = s ? sisa(s) : menit * 60000
-    const detik = Math.ceil(ms / 1000)
-    const teks = `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`
-    cari('.tk-timer-tugas').textContent = s ? s.nama : data.nama
+  function gambarRol(m) {
+    if (wadah.dataset.rol === String(m)) return
+    wadah.dataset.rol = m
+    const langkah = m > 30 ? 10 : 5
+    cari('.tk-rol ol').innerHTML = Array.from({ length: m + 1 }, (_, i) => {
+      const besar = i % langkah === 0 || (m <= 5)
+      return `<li class="${besar ? 'besar' : i % 5 === 0 ? 'sedang' : ''}" style="left:${(100 * i) / m}%">${besar ? `<b>${i}</b>` : ''}</li>`
+    }).join('')
+  }
+
+  function gambarAngka(teks, bergerak) {
     // Hanya angka yang berubah yang diganti, supaya hanya angka itu yang bergerak.
     const angka = cari('.tk-timer-angka')
     if (angka.children.length !== teks.length) angka.innerHTML = [...teks].map(() => '<span></span>').join('')
@@ -70,14 +86,33 @@ export default function ({ data, parentElement, setTriggerValue }) {
       const pertama = e.textContent === ''
       e.textContent = h
       e.className = h === ':' ? 'titik' : ''
-      if (!pertama && s?.berakhir) {
+      if (!pertama && bergerak) {
         void e.offsetWidth
         e.classList.add('ganti')
       }
     })
-    cari('.tk-timer-bar i').style.width = s ? `${100 - (100 * ms) / (s.menit * 60000)}%` : '0%'
-    wadah.classList.toggle('jalan', Boolean(s?.berakhir))
-    cari('.utama').textContent = !s ? 'Mulai fokus' : s.berakhir ? 'Jeda' : 'Lanjutkan'
+  }
+
+  function gambar() {
+    let s = baca()
+    if (s?.berakhir && sisa(s) === 0) {
+      catat(s, true)
+      s = null
+    }
+    const total = s ? s.menit : menit
+    const ms = s ? sisa(s) : total * 60000
+    const detik = Math.ceil(ms / 1000)
+    const jalan = Boolean(s?.berakhir)
+    const istirahat = s ? s.istirahat : menit === ISTIRAHAT
+    gambarAngka(`${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`, jalan)
+    gambarRol(total)
+    wadah.style.setProperty('--maju', 1 - ms / (total * 60000))
+    wadah.style.setProperty('--w', istirahat ? '#2A5C4E' : (s || data).warna)
+    cari('.tk-timer-matkul').textContent = istirahat ? 'Istirahat' : (s || data).matkul
+    cari('.tk-timer-tugas').textContent = istirahat ? 'Jauh dari layar sebentar, minum, regangkan badan.' : (s || data).tugas
+    wadah.classList.toggle('jalan', jalan)
+    cari('.utama').textContent = !s ? (istirahat ? 'Mulai istirahat' : 'Mulai fokus') : jalan ? 'Jeda' : 'Lanjutkan'
+    cari('.akhiri').textContent = istirahat ? 'Akhiri' : 'Akhiri dan catat'
     cari('.akhiri').hidden = !s
     cari('.tk-timer-pilih').hidden = Boolean(s)
     wadah.querySelectorAll('[data-menit]').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.menit) === menit))
@@ -87,12 +122,15 @@ export default function ({ data, parentElement, setTriggerValue }) {
     const tombol = e.target.closest('button')
     if (!tombol) return
     const s = baca()
-    if (tombol.dataset.menit) {
+    if (tombol.classList.contains('layar')) {
+      if (document.fullscreenElement) document.exitFullscreen()
+      else wadah.requestFullscreen()
+    } else if (tombol.dataset.menit) {
       menit = Number(tombol.dataset.menit)
       wadah.dataset.menit = menit
-    } else if (tombol.className === 'utama') {
+    } else if (tombol.classList.contains('utama')) {
       siapkanSuara()
-      if (!s) simpan({ id: data.id, nama: data.nama, menit, berakhir: Date.now() + menit * 60000 })
+      if (!s) simpan({ ...data, menit, istirahat: menit === ISTIRAHAT, berakhir: Date.now() + menit * 60000 })
       else if (s.berakhir) simpan({ ...s, sisa: sisa(s), berakhir: null })
       else simpan({ ...s, berakhir: Date.now() + s.sisa })
     } else if (s) catat(s, false)
