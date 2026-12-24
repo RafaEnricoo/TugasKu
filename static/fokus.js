@@ -55,8 +55,11 @@ export default function ({ data, parentElement, setTriggerValue }) {
     parentElement.append(wadah)
   }
   const cari = (q) => wadah.querySelector(q)
-  const awal = Number(localStorage.getItem(KUNCI_LAMA))
-  let menit = Number(wadah.dataset.menit) || (awal >= LANGKAH && awal <= MAKS.fokus ? awal : 25)
+  const lamaTerakhir = () => {
+    const m = Number(localStorage.getItem(KUNCI_LAMA))
+    return m >= LANGKAH && m <= MAKS.fokus ? m : 25
+  }
+  let menit = Number(wadah.dataset.menit) || lamaTerakhir()
   let rehat = wadah.dataset.rehat === 'ya'
 
   function atur(m, istirahat) {
@@ -71,7 +74,8 @@ export default function ({ data, parentElement, setTriggerValue }) {
     const lama = Math.round((s.menit * 60000 - sisa(s)) / 60000)
     simpan(null)
     if (selesai) document.tkBunyi?.()
-    if (!s.istirahat) setTriggerValue('usai', { id: s.id, menit: lama })
+    if (s.istirahat) atur(lamaTerakhir(), false) // sehabis istirahat, siap fokus lagi
+    else setTriggerValue('usai', { id: s.id, menit: lama })
   }
 
   // Angka digambar dua kali: terang di papan, dan gelap di atas sapuan stabilo.
