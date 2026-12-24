@@ -35,12 +35,17 @@ TABEL = [
 ]
 
 # Kolom yang ditambahkan belakangan. Database lama dilengkapi otomatis saat dibuka.
+PEMILIK = "TEXT NOT NULL DEFAULT ''"
 KOLOM_TAMBAHAN = {
-    "catatan": "TEXT NOT NULL DEFAULT ''",
-    "tautan": "TEXT NOT NULL DEFAULT ''",
-    "ulang": "INTEGER NOT NULL DEFAULT 0",
-    "selesai_pada": "DATE",
-    "id_penerus": "INTEGER REFERENCES tugas(id) ON DELETE SET NULL",
+    "tugas": {
+        "catatan": "TEXT NOT NULL DEFAULT ''",
+        "tautan": "TEXT NOT NULL DEFAULT ''",
+        "ulang": "INTEGER NOT NULL DEFAULT 0",
+        "selesai_pada": "DATE",
+        "id_penerus": "INTEGER REFERENCES tugas(id) ON DELETE SET NULL",
+        "pemilik": PEMILIK,
+    },
+    "fokus": {"pemilik": PEMILIK},
 }
 
 
@@ -53,10 +58,11 @@ class Database:
 
     def _siapkan(self) -> None:
         self.jalankan_semua([(sql, ()) for sql in TABEL])
-        ada = {baris["name"] for baris in self.ambil("PRAGMA table_info(tugas)")}
-        self.jalankan_semua(
-            [(f"ALTER TABLE tugas ADD COLUMN {k} {jenis}", ()) for k, jenis in KOLOM_TAMBAHAN.items() if k not in ada]
-        )
+        for tabel, kolom in KOLOM_TAMBAHAN.items():
+            ada = {baris["name"] for baris in self.ambil(f"PRAGMA table_info({tabel})")}
+            self.jalankan_semua(
+                [(f"ALTER TABLE {tabel} ADD COLUMN {k} {jenis}", ()) for k, jenis in kolom.items() if k not in ada]
+            )
 
     def _koneksi(self) -> sqlite3.Connection:
         koneksi = sqlite3.connect(self.lokasi, timeout=10)
