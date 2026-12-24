@@ -1,12 +1,16 @@
 """Kelas ManajerTugas: semua hal yang bisa dilakukan terhadap kumpulan tugas."""
 
 import datetime
+from collections import defaultdict
 
 import pandas as pd
 
 from database import Database
-from konfigurasi import PRIORITAS, STATUS, STATUS_SELESAI
-from model import Tugas
+from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI
+from model import Langkah, SesiFokus, Tugas
+
+KOLOM = ["matkul", "deskripsi", "deadline", "prioritas", "status", "catatan", "tautan", "ulang", "id_penerus"]
+MAKS_MENIT_FOKUS = 180
 
 
 class ManajerTugas:
@@ -16,19 +20,68 @@ class ManajerTugas:
         self._db = database
 
     def tambah(self, tugas: Tugas) -> Tugas:
-        kursor = self._db.jalankan(
-            "INSERT INTO tugas (matkul, deskripsi, deadline, prioritas, status) VALUES (?, ?, ?, ?, ?)",
-            self._nilai(tugas),
-        )
+        tanda = ", ".join("?" * len(KOLOM))
+        kursor = self._db.jalankan(f"INSERT INTO tugas ({', '.join(KOLOM)}) VALUES ({tanda})", self._nilai(tugas))
         tugas.id = kursor.lastrowid
+        self._simpan_langkah(tugas)
         return tugas
 
     def ubah(self, tugas: Tugas) -> bool:
-        kursor = self._db.jalankan(
-            "UPDATE tugas SET matkul = ?, deskripsi = ?, deadline = ?, prioritas = ?, status = ? WHERE id = ?",
-            (*self._nilai(tugas), tugas.id),
+        lama = self.cari(tugas.id)
+        if lama is None:
+            return False
+        tugas.id_penerus = lama.id_penerus
+        if tugas.selesai and not lama.selesai:
+            self._buat_penerus(tugas)
+        elif lama.selesai and not tugas.selesai:
+            self._tarik_penerus(tugas)
+        isian = ", ".join(f"{k} = ?" for k in KOLOM)
+        self._db.jalankan(f"UPDATE tugas SET {isian} WHERE id = ?", (*self._nilai(tugas), tugas.id))
+        if [(x.id, x.teks, x.selesai) for x in lama.langkah] != [(x.id, x.teks, x.selesai) for x in tugas.langkah]:
+            self._simpan_langkah(tugas)
+        return True
+
+    def _buat_penerus(self, tugas: Tugas) -> None:
+        """Tugas berulang yang selesai langsung punya tugas untuk putaran berikutnya."""
+        if tugas.ulang and tugas.id_penerus is None:
+            tugas.id_penerus = self.tambah(tugas.buat_penerus()).id
+
+    def _tarik_penerus(self, tugas: Tugas) -> None:
+        """Jika tugas dibuka lagi, putaran berikutnya dibatalkan selama belum dikerjakan."""
+        penerus = self.cari(tugas.id_penerus) if tugas.id_penerus else None
+        if penerus and penerus.status == STATUS_AWAL:
+            self.hapus(penerus.id)
+            tugas.id_penerus = None
+
+    def _simpan_langkah(self, tugas: Tugas) -> None:
+        self._db.jalankan_semua(
+            [("DELETE FROM langkah WHERE id_tugas = ?", (tugas.id,))]
+            + [
+                ("INSERT INTO langkah (id_tugas, teks, selesai) VALUES (?, ?, ?)", (tugas.id, x.teks, int(x.selesai)))
+                for x in tugas.langkah
+            ]
         )
+
+    def centang_langkah(self, id_langkah: int, selesai: bool) -> bool:
+        kursor = self._db.jalankan("UPDATE langkah SET selesai = ? WHERE id = ?", (int(selesai), id_langkah))
         return kursor.rowcount > 0
+
+    def catat_fokus(self, id_tugas: int, menit: int, tanggal: datetime.date) -> bool:
+        """Simpan waktu belajar. Tugas yang sudah dihapus atau durasi yang janggal ditolak."""
+        tugas = self.cari(id_tugas)
+        if tugas is None or not 1 <= menit <= MAKS_MENIT_FOKUS:
+            return False
+        self._db.jalankan(
+            "INSERT INTO fokus (id_tugas, matkul, menit, tanggal) VALUES (?, ?, ?, ?)",
+            (id_tugas, tugas.matkul, menit, tanggal.isoformat()),
+        )
+        return True
+
+    def sesi_fokus(self, sejak: datetime.date) -> list[SesiFokus]:
+        baris = self._db.ambil("SELECT * FROM fokus WHERE tanggal >= ? ORDER BY tanggal, id", (sejak.isoformat(),))
+        return [
+            SesiFokus(b["matkul"], b["menit"], datetime.date.fromisoformat(b["tanggal"]), b["id_tugas"]) for b in baris
+        ]
 
     def ubah_status(self, id_tugas: int, status: str) -> bool:
         tugas = self.cari(id_tugas)
@@ -45,11 +98,17 @@ class ManajerTugas:
 
     def cari(self, id_tugas: int) -> Tugas | None:
         baris = self._db.ambil("SELECT * FROM tugas WHERE id = ?", (id_tugas,))
-        return self._ke_tugas(baris[0]) if baris else None
+        if not baris:
+            return None
+        langkah = self._db.ambil("SELECT * FROM langkah WHERE id_tugas = ? ORDER BY id", (id_tugas,))
+        return self._ke_tugas(baris[0], langkah)
 
     def semua(self) -> list[Tugas]:
         """Semua tugas, dari deadline terdekat. Jika sama, yang paling mendesak lebih dulu."""
-        tugas = [self._ke_tugas(baris) for baris in self._db.ambil("SELECT * FROM tugas")]
+        langkah = defaultdict(list)
+        for baris in self._db.ambil("SELECT * FROM langkah ORDER BY id"):
+            langkah[baris["id_tugas"]].append(baris)
+        tugas = [self._ke_tugas(baris, langkah[baris["id"]]) for baris in self._db.ambil("SELECT * FROM tugas")]
         urutan = list(PRIORITAS)
         return sorted(tugas, key=lambda t: (t.deadline, urutan.index(t.prioritas), t.id))
 
@@ -63,7 +122,7 @@ class ManajerTugas:
         return [
             t
             for t in self.semua()
-            if (not kata or kata in f"{t.matkul} {t.deskripsi}".lower())
+            if (not kata or kata in f"{t.matkul} {t.deskripsi} {t.catatan}".lower())
             and (not matkul or t.matkul in matkul)
             and (not prioritas or t.prioritas in prioritas)
         ]
@@ -83,18 +142,22 @@ class ManajerTugas:
                     "Deadline": t.deadline,
                     "Prioritas": PRIORITAS[t.prioritas],
                     "Status": STATUS[t.status],
+                    "Catatan": t.catatan,
+                    "Tautan": t.tautan,
                 }
                 for t in self.semua()
             ],
-            columns=["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status"],
+            columns=["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Catatan", "Tautan"],
         )
 
     @staticmethod
     def _nilai(tugas: Tugas) -> tuple:
-        return tugas.matkul, tugas.deskripsi, tugas.deadline.isoformat(), tugas.prioritas, tugas.status
+        return tuple(tugas.deadline.isoformat() if k == "deadline" else getattr(tugas, k) for k in KOLOM)
 
     @staticmethod
-    def _ke_tugas(baris) -> Tugas:
+    def _ke_tugas(baris, langkah) -> Tugas:
         return Tugas(
-            baris["matkul"], baris["deskripsi"], baris["deadline"], baris["prioritas"], baris["status"], baris["id"]
+            **{k: baris[k] for k in KOLOM},
+            id_tugas=baris["id"],
+            langkah=[Langkah(x["teks"], bool(x["selesai"]), x["id"]) for x in langkah],
         )

@@ -4,16 +4,43 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-TABEL_TUGAS = """
-CREATE TABLE IF NOT EXISTS tugas (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    matkul TEXT,
-    deskripsi TEXT NOT NULL,
-    deadline DATE NOT NULL,
-    prioritas TEXT NOT NULL,
-    status TEXT NOT NULL
-)
-"""
+TABEL = [
+    """
+    CREATE TABLE IF NOT EXISTS tugas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        matkul TEXT,
+        deskripsi TEXT NOT NULL,
+        deadline DATE NOT NULL,
+        prioritas TEXT NOT NULL,
+        status TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS langkah (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id_tugas INTEGER NOT NULL REFERENCES tugas(id) ON DELETE CASCADE,
+        teks TEXT NOT NULL,
+        selesai INTEGER NOT NULL DEFAULT 0
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS fokus (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id_tugas INTEGER REFERENCES tugas(id) ON DELETE SET NULL,
+        matkul TEXT NOT NULL,
+        menit INTEGER NOT NULL,
+        tanggal DATE NOT NULL
+    )
+    """,
+]
+
+# Kolom yang ditambahkan belakangan. Database lama dilengkapi otomatis saat dibuka.
+KOLOM_TAMBAHAN = {
+    "catatan": "TEXT NOT NULL DEFAULT ''",
+    "tautan": "TEXT NOT NULL DEFAULT ''",
+    "ulang": "INTEGER NOT NULL DEFAULT 0",
+    "id_penerus": "INTEGER REFERENCES tugas(id) ON DELETE SET NULL",
+}
 
 
 class Database:
@@ -21,17 +48,31 @@ class Database:
 
     def __init__(self, lokasi: str | Path):
         self.lokasi = str(lokasi)
-        self.jalankan(TABEL_TUGAS)
+        self._siapkan()
+
+    def _siapkan(self) -> None:
+        self.jalankan_semua([(sql, ()) for sql in TABEL])
+        ada = {baris["name"] for baris in self.ambil("PRAGMA table_info(tugas)")}
+        self.jalankan_semua(
+            [(f"ALTER TABLE tugas ADD COLUMN {k} {jenis}", ()) for k, jenis in KOLOM_TAMBAHAN.items() if k not in ada]
+        )
 
     def _koneksi(self) -> sqlite3.Connection:
         koneksi = sqlite3.connect(self.lokasi, timeout=10)
         koneksi.row_factory = sqlite3.Row
+        koneksi.execute("PRAGMA foreign_keys = ON")
         return koneksi
 
     def jalankan(self, sql: str, nilai: tuple = ()) -> sqlite3.Cursor:
         """Untuk INSERT, UPDATE, dan DELETE. Dibatalkan otomatis jika gagal."""
         with closing(self._koneksi()) as koneksi, koneksi:
             return koneksi.execute(sql, nilai)
+
+    def jalankan_semua(self, perintah: list[tuple[str, tuple]]) -> None:
+        """Beberapa perintah dalam satu transaksi: semuanya berhasil atau semuanya batal."""
+        with closing(self._koneksi()) as koneksi, koneksi:
+            for sql, nilai in perintah:
+                koneksi.execute(sql, nilai)
 
     def ambil(self, sql: str, nilai: tuple = ()) -> list[sqlite3.Row]:
         """Untuk SELECT."""

@@ -23,6 +23,8 @@ PRIORITAS = {
     "Medium": "Sedang",
     "Low": "Rendah",
 }
+# Jarak pengulangan dalam minggu -> teks yang tampil di layar.
+ULANG = {0: "Tidak", 1: "Tiap minggu", 2: "Tiap 2 minggu"}
 STATUS_AWAL = "Pending"
 STATUS_SELESAI = "Complete"
 PRIORITAS_AWAL = "Medium"

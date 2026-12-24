@@ -1,8 +1,29 @@
-"""Kelas Tugas: satu tugas kuliah beserta aturan yang melekat padanya."""
+"""Kelas data: Tugas beserta langkah-langkahnya, dan SesiFokus."""
 
 import datetime
+from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
-from konfigurasi import PRIORITAS, PRIORITAS_AWAL, STATUS, STATUS_AWAL, STATUS_SELESAI
+from konfigurasi import PRIORITAS, PRIORITAS_AWAL, STATUS, STATUS_AWAL, STATUS_SELESAI, ULANG
+
+
+@dataclass
+class Langkah:
+    """Bagian kecil dari sebuah tugas."""
+
+    teks: str
+    selesai: bool = False
+    id: int | None = None
+
+
+@dataclass
+class SesiFokus:
+    """Waktu belajar yang tercatat dari timer."""
+
+    matkul: str
+    menit: int
+    tanggal: datetime.date
+    id_tugas: int | None = field(default=None)
 
 
 class Tugas:
@@ -16,6 +37,11 @@ class Tugas:
         prioritas: str = PRIORITAS_AWAL,
         status: str = STATUS_AWAL,
         id_tugas: int | None = None,
+        catatan: str = "",
+        tautan: str = "",
+        ulang: int = 0,
+        langkah: list[Langkah] | None = None,
+        id_penerus: int | None = None,
     ):
         self.id = id_tugas
         self.matkul = (matkul or "").strip() or "Umum"
@@ -23,6 +49,11 @@ class Tugas:
         self.deadline = deadline
         self.prioritas = prioritas
         self.status = status
+        self.catatan = (catatan or "").strip()
+        self.tautan = tautan
+        self.ulang = ulang
+        self.langkah = langkah or []
+        self.id_penerus = id_penerus
 
     @property
     def deskripsi(self) -> str:
@@ -73,6 +104,36 @@ class Tugas:
         self._status = nilai
 
     @property
+    def tautan(self) -> str:
+        return self._tautan
+
+    @tautan.setter
+    def tautan(self, nilai: str) -> None:
+        nilai = (nilai or "").strip()
+        if nilai and "://" not in nilai:
+            nilai = f"https://{nilai}"
+        if nilai:
+            bagian = urlsplit(nilai)
+            if bagian.scheme not in ("http", "https") or "." not in bagian.netloc or " " in nilai:
+                raise ValueError("Tautan harus berupa alamat web, misalnya https://drive.google.com.")
+        self._tautan = nilai
+
+    @property
+    def ulang(self) -> int:
+        """Jarak pengulangan dalam minggu. Nol berarti tidak berulang."""
+        return self._ulang
+
+    @ulang.setter
+    def ulang(self, nilai: int) -> None:
+        if nilai not in ULANG:
+            raise ValueError("Pilihan pengulangan tidak dikenal.")
+        self._ulang = nilai
+
+    @property
+    def langkah_selesai(self) -> int:
+        return sum(x.selesai for x in self.langkah)
+
+    @property
     def selesai(self) -> bool:
         return self.status == STATUS_SELESAI
 
@@ -89,6 +150,20 @@ class Tugas:
 
     def terlambat(self, hari_ini: datetime.date) -> bool:
         return not self.selesai and self.sisa_hari(hari_ini) < 0
+
+    def buat_penerus(self) -> "Tugas":
+        """Tugas yang sama untuk putaran berikutnya, dengan langkah yang belum dicentang."""
+        return Tugas(
+            self.matkul,
+            self.deskripsi,
+            self.deadline + datetime.timedelta(weeks=self.ulang),
+            self.prioritas,
+            STATUS_AWAL,
+            catatan=self.catatan,
+            tautan=self.tautan,
+            ulang=self.ulang,
+            langkah=[Langkah(x.teks) for x in self.langkah],
+        )
 
     def __repr__(self) -> str:
         return f"Tugas({self.id}, {self.matkul!r}, {self.deskripsi!r}, {self.deadline}, {self.prioritas}, {self.status})"
