@@ -23,13 +23,22 @@ tabel["Keadaan"] = tabel["Status"].eq(STATUS[STATUS_SELESAI]).map({True: "Selesa
 selesai = sum(x.selesai for x in semua)
 terlambat = sum(x.terlambat(kini) for x in semua)
 sepekan = sum(not x.selesai and 0 <= x.sisa_hari(kini) <= 7 for x in semua)
+sesi = [s for s in manajer.sesi_fokus(kini - datetime.timedelta(days=6)) if s.tanggal <= kini]
+
+
+def angka(nilai: int, teks: str, satuan: str = "", kelas: str = "") -> str:
+    """Angka besar yang menghitung naik saat halaman dibuka."""
+    hitung = f'<i class="tk-hitung" style="--ke:{nilai}" aria-hidden="true"></i>' if st.session_state.masuk else nilai
+    return f'<div class="{kelas}"><b aria-label="{nilai}{satuan}">{hitung}{satuan}</b>{teks}</div>'
+
 
 st.html(
     '<div class="tk-angka">'
-    f"<div><b>{selesai / len(semua):.0%}</b>{selesai} dari {len(semua)} tugas selesai</div>"
-    f"<div><b>{sepekan}</b>deadline 7 hari ke depan</div>"
-    f'<div class="{"lewat" if terlambat else ""}"><b>{terlambat}</b>tugas terlambat</div>'
-    "</div>"
+    + angka(round(100 * selesai / len(semua)), f"{selesai} dari {len(semua)} tugas selesai", "%")
+    + angka(sepekan, "deadline 7 hari ke depan")
+    + angka(terlambat, "tugas terlambat", kelas="lewat" if terlambat else "")
+    + angka(sum(s.menit for s in sesi), "menit belajar 7 hari terakhir")
+    + "</div>"
 )
 
 WARNA = alt.Color(
@@ -100,12 +109,41 @@ with kanan, st.container(key="grafik-matkul"):
         theme=None,
     )
 
-st.html('<h2 style="font-size:1.200rem;margin-top:1rem">Status dan prioritas</h2>')
 silang = pd.crosstab(tabel["Prioritas"], tabel["Status"]).reindex(
     index=PRIORITAS.values(), columns=STATUS.values(), fill_value=0
 )
 silang["Total"] = silang.sum(axis=1)
-st.table(silang)
+
+kiri, kanan = st.columns(2, gap="medium")
+with kiri, st.container(key="grafik-fokus"):
+    st.html("<h2>Waktu belajar</h2><p>Menit dari timer Fokus, 7 hari terakhir</p>")
+    if sesi:
+        hari = [kini - datetime.timedelta(days=n) for n in range(6, -1, -1)]
+        belajar = pd.DataFrame(
+            {
+                "Hari": [f"{t.HARI[d.weekday()][:3]} {d.day}" for d in hari],
+                "Menit": [sum(s.menit for s in sesi if s.tanggal == d) for d in hari],
+            }
+        )
+        st.altair_chart(
+            rapikan(
+                alt.Chart(belajar)
+                .mark_bar(size=34, color=HIJAU, cornerRadiusEnd=4)
+                .encode(
+                    x=alt.X("Hari:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+                    y=alt.Y("Menit:Q", title=None, axis=alt.Axis(tickCount=4)),
+                    tooltip=["Hari:N", "Menit:Q"],
+                ),
+                220,
+            ),
+            width="stretch",
+            theme=None,
+        )
+    else:
+        st.html('<p class="tk-hampa">Belum ada sesi. Nyalakan timer di halaman Fokus.</p>')
+with kanan, st.container(key="grafik-silang"):
+    st.html("<h2>Status dan prioritas</h2><p>Jumlah tugas</p>")
+    st.table(silang)
 
 st.download_button(
     "Unduh semua tugas (CSV)",

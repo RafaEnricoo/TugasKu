@@ -6,7 +6,7 @@ import pytest
 from conftest import AKAR
 from streamlit.testing.v1 import AppTest
 
-HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/ringkasan.py"]
+HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/fokus.py", "halaman/ringkasan.py"]
 
 
 @pytest.fixture(params=["demo", "kosong"])
@@ -48,3 +48,34 @@ def test_isi_data_contoh(aplikasi):
     next(b for b in at.button if b.label == "Isi data contoh").click().run()
     assert not at.exception
     assert len(at.session_state["manajer"].semua()) == 15
+
+
+def test_tugas_yang_baru_selesai_masih_bisa_dibuka_lagi(aplikasi):
+    mode, at = aplikasi
+    if mode == "kosong":
+        pytest.skip("Belum ada tugas")
+    tombol = next(b for b in at.button if b.key and b.key.startswith("selesai-"))
+    id_tugas = tombol.key.split("-")[1]
+    tombol.click().run()
+    at.button(key=f"buka-{id_tugas}").click().run()
+    assert not at.exception
+    assert not at.session_state["manajer"].cari(int(id_tugas)).selesai
+
+
+def test_tulis_cepat_dari_halaman(aplikasi):
+    mode, at = aplikasi
+    if mode == "kosong":
+        pytest.skip("Kolomnya muncul setelah ada tugas")
+    at.text_input(key="kalimat").set_value("Esai #stat lusa")
+    at.button(key="tambah").click().run()
+    assert not at.exception
+    assert at.text_input(key="kalimat").value == ""
+    assert any((x.deskripsi, x.matkul) == ("Esai", "Statistika") for x in at.session_state["manajer"].semua())
+    at.text_input(key="kalimat").set_value("Esai 31/2")
+    at.button(key="tambah").click().run()
+    assert at.text_input(key="kalimat").value == "Esai 31/2"
+
+
+def test_gaya_tidak_dibuang_streamlit():
+    """st.html membuang seluruh <style> jika isinya memuat tanda kurang dari."""
+    assert "<" not in (AKAR / "static" / "gaya.css").read_text(encoding="utf-8")

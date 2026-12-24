@@ -5,7 +5,8 @@ from html import escape
 import streamlit as st
 
 import tampilan as t
-from konfigurasi import hari_ini
+from ekspor import buat_ics
+from konfigurasi import WIB, hari_ini
 
 manajer = t.ambil_manajer()
 semua = manajer.semua()
@@ -20,6 +21,7 @@ awal = st.session_state.setdefault("bulan", kini.replace(day=1))
 
 
 def geser(langkah: int) -> None:
+    st.session_state.arah = "maju" if langkah > 0 else "mundur"
     urutan = awal.year * 12 + awal.month - 1 + langkah
     st.session_state.bulan = datetime.date(urutan // 12, urutan % 12 + 1, 1)
 
@@ -29,6 +31,16 @@ def ke_bulan_ini() -> None:
 
 
 def navigasi() -> None:
+    st.download_button(
+        "Simpan ke kalender HP",
+        buat_ics(semua, datetime.datetime.now(WIB)),
+        file_name="tugasku.ics",
+        mime="text/calendar",
+        icon=":material/event_upcoming:",
+        help="Berkas .ics untuk Google Calendar, Outlook, atau kalender HP",
+        width="content",
+        on_click="ignore",
+    )
     with st.container(horizontal=True, gap="xsmall", width="content", key="geser"):
         st.button("", icon=":material/chevron_left:", help="Bulan sebelumnya", key="mundur", on_click=geser, args=(-1,))
         st.button("Bulan ini", key="kini", on_click=ke_bulan_ini)
@@ -60,4 +72,5 @@ def sel(tanggal: datetime.date) -> str:
 
 hari = "".join(f"<b>{h}</b>" for h in t.HARI)
 isi = "".join(sel(x) for x in calendar.Calendar().itermonthdates(awal.year, awal.month))
-st.html(f'<div class="tk-kal"><div class="tk-hari">{hari}</div><div class="tk-bulan">{isi}</div></div>')
+arah = st.session_state.pop("arah", "")
+st.html(f'<div class="tk-kal {arah}"><div class="tk-hari">{hari}</div><div class="tk-bulan">{isi}</div></div>')

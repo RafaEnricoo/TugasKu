@@ -34,7 +34,7 @@ if not hasil:
 with st.container(key="papan"):
     for kolom, (status, nama) in zip(st.columns(4, gap="medium"), STATUS.items()):
         isi = [x for x in hasil if x.status == status]
-        with kolom:
+        with kolom, st.container(key=f"kolom-{list(STATUS).index(status)}"):
             st.html(f'<h2 class="tk-kolom">{nama}<span>{len(isi)}</span></h2>')
             if not isi:
                 st.html('<p class="tk-hampa">Kosong</p>')
@@ -54,3 +54,5 @@ with st.container(key="papan"):
                     on_click=st.session_state.update,
                     kwargs={"semua_selesai": True},
                 )
+
+t.geser_kartu()

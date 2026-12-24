@@ -18,10 +18,12 @@ from konfigurasi import (
     PRIORITAS_AWAL,
     STATUS,
     STATUS_AWAL,
+    ULANG,
     hari_ini,
 )
 from manajer_tugas import ManajerTugas
-from model import Tugas
+from model import Langkah, Tugas
+from tulis_cepat import PenguraiTugas
 
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = [
@@ -102,17 +104,58 @@ def tampilkan_pesan() -> None:
         st.toast(teks, icon=":material/check_circle:")
 
 
+# ---------- animasi ----------
+
+
+def siapkan_animasi(halaman: str) -> None:
+    """Tentukan animasi untuk pemuatan ini saja, supaya tidak berulang di setiap klik.
+
+    masuk: halaman baru dibuka. sorot: ID tugas yang baru saja diubah.
+    """
+    st.session_state.masuk = st.session_state.get("halaman") != halaman
+    st.session_state.halaman = halaman
+    st.session_state.sorot = st.session_state.pop("sorot_berikutnya", None)
+
+
+def sorot(id_tugas: int) -> None:
+    st.session_state.sorot_berikutnya = id_tugas
+
+
 # ---------- aksi ----------
 
 
 def aksi_status(id_tugas: int, status: str) -> None:
     if ambil_manajer().ubah_status(id_tugas, status):
+        sorot(id_tugas)
         pesan(f"Tugas dipindah ke {STATUS[status]}.")
+
+
+def tulis_cepat() -> None:
+    """Menambah tugas dari satu kalimat. Kalau kosong, formulir lengkap yang dibuka."""
+    kalimat = st.session_state.kalimat.strip()
+    if not kalimat:
+        st.session_state.buka_formulir = True
+        return
+    manajer = ambil_manajer()
+    try:
+        tugas = manajer.tambah(PenguraiTugas(manajer.daftar_matkul(), hari_ini()).urai(kalimat))
+    except ValueError as galat:
+        st.session_state.galat_kalimat = str(galat)
+        return
+    st.session_state.kalimat = ""
+    sorot(tugas.id)
+    pesan(f"{tugas.matkul}, deadline {tanggal_panjang(tugas.deadline)}.")
 
 
 def isi_contoh() -> None:
     jumlah = isi_data_contoh(ambil_manajer(), hari_ini())
     pesan(f"{jumlah} tugas contoh ditambahkan.")
+
+
+def _susun_langkah(teks: str, lama: list[Langkah]) -> list[Langkah]:
+    """Satu baris menjadi satu langkah. Centang pada langkah yang tidak berubah dipertahankan."""
+    selesai = {x.teks for x in lama if x.selesai}
+    return [Langkah(baris, baris in selesai) for baris in map(str.strip, teks.splitlines()) if baris]
 
 
 def _formulir(tugas: Tugas | None) -> None:
@@ -145,9 +188,32 @@ def _formulir(tugas: Tugas | None) -> None:
             width="stretch",
             required=True,
         )
+        with st.expander("Langkah, catatan, dan pengulangan"):
+            langkah = st.text_area(
+                "Langkah",
+                value="\n".join(x.teks for x in tugas.langkah) if tugas else "",
+                placeholder="Satu langkah per baris",
+                height=110,
+            )
+            catatan = st.text_area("Catatan", value=tugas.catatan if tugas else "", height=80)
+            tautan = st.text_input(
+                "Tautan", value=tugas.tautan if tugas else "", placeholder="Contoh: drive.google.com/..."
+            )
+            ulang = st.segmented_control(
+                "Ulangi setelah selesai",
+                list(ULANG),
+                default=tugas.ulang if tugas else 0,
+                format_func=ULANG.get,
+                width="stretch",
+                required=True,
+            )
         if st.form_submit_button("Simpan tugas", type="primary", width="stretch"):
             try:
-                baru = Tugas(matkul, deskripsi, deadline, prioritas, status, tugas.id if tugas else None)
+                baru = Tugas(
+                    matkul, deskripsi, deadline, prioritas, status, tugas.id if tugas else None,
+                    catatan=catatan, tautan=tautan, ulang=ulang,
+                    langkah=_susun_langkah(langkah, tugas.langkah if tugas else []),
+                )  # fmt: skip
             except ValueError as galat:
                 st.error(str(galat))
                 return
@@ -157,6 +223,7 @@ def _formulir(tugas: Tugas | None) -> None:
             else:
                 manajer.tambah(baru)
                 pesan("Tugas ditambahkan.")
+            sorot(baru.id)
             st.rerun()
 
 
@@ -168,6 +235,18 @@ def dialog_tambah() -> None:
 @st.dialog("Edit tugas")
 def dialog_edit(tugas: Tugas) -> None:
     _formulir(tugas)
+
+
+@st.dialog("Rincian tugas", on_dismiss="rerun")
+def dialog_rincian(id_tugas: int) -> None:
+    tugas = ambil_manajer().cari(id_tugas)
+    if tugas is None:
+        return
+    st.html(f'<p class="tk-isi">{escape(tugas.matkul)}: {escape(tugas.deskripsi)}</p>')
+    rincian(tugas)
+    if not tugas.selesai and st.button("Kerjakan dengan timer", icon=":material/timer:", type="primary", width="stretch"):
+        st.session_state.fokus_ke = tugas.id
+        st.switch_page("halaman/fokus.py")
 
 
 @st.dialog("Hapus tugas ini?")
@@ -197,6 +276,52 @@ def kepala(judul: str, keterangan: str = "", tombol_lain: Callable[[], None] | N
             dialog_tambah()
 
 
+def komponen(nama: str) -> Callable:
+    """Komponen dari static/<nama>.js."""
+    js = (DIREKTORI / "static" / f"{nama}.js").read_text(encoding="utf-8")
+    return st.components.v2.component(f"tugasku_{nama}", js=js, isolate_styles=False)
+
+
+def rincian(tugas: Tugas) -> None:
+    """Langkah yang bisa dicentang, catatan, dan tautan."""
+    manajer = ambil_manajer()
+
+    def centang(id_langkah: int, kunci: str) -> None:
+        manajer.centang_langkah(id_langkah, st.session_state[kunci])
+
+    if tugas.langkah:
+        persen = round(100 * tugas.langkah_selesai / len(tugas.langkah))
+        st.html(
+            f'<p class="tk-langkah"><b>Langkah</b><span>{tugas.langkah_selesai} dari {len(tugas.langkah)}</span></p>'
+            f'<div class="tk-bar"><i style="width:{persen}%"></i></div>'
+        )
+        with st.container(gap="xsmall", key="daftar-langkah"):
+            for x in tugas.langkah:
+                kunci = f"langkah-{x.id}"
+                st.session_state.setdefault(kunci, x.selesai)
+                teks = "".join(f"\\{h}" if h in "\\`*_{}[]()#+-.!|<>~:$" else h for h in x.teks)
+                st.checkbox(teks, key=kunci, on_change=centang, args=(x.id, kunci))
+    if tugas.catatan:
+        st.html(f'<p class="tk-langkah"><b>Catatan</b></p><p class="tk-catatan">{escape(tugas.catatan)}</p>')
+    if tugas.tautan:
+        st.link_button("Buka tautan", tugas.tautan, icon=":material/open_in_new:")
+    if tugas.ulang:
+        st.caption(f"Berulang {ULANG[tugas.ulang].lower()}. Tugas berikutnya dibuat saat yang ini selesai.")
+    if not (tugas.langkah or tugas.catatan or tugas.tautan):
+        st.caption("Belum ada langkah atau catatan. Tambahkan lewat tombol edit di kartu tugas.")
+
+
+def geser_kartu() -> None:
+    """Mengaktifkan geser kartu dengan mouse. Tombol di kartu tetap bisa dipakai."""
+
+    def pindah() -> None:
+        hasil = st.session_state["geser-kartu"].pindah
+        if hasil and hasil.get("status") in STATUS:
+            aksi_status(int(hasil["id"]), hasil["status"])
+
+    komponen("geser")(key="geser-kartu", data={"status": list(STATUS)}, height=1, on_pindah_change=pindah)
+
+
 def kosong() -> None:
     """Dipakai saat belum ada satu pun tugas."""
     with st.container(key="kosong"):
@@ -210,16 +335,32 @@ def kosong() -> None:
             st.button("Isi data contoh", icon=":material/dataset:", on_click=isi_contoh)
 
 
+def _label_rincian(tugas: Tugas) -> str:
+    """Ringkasan isi tambahan pada kartu. Kosong jika tugasnya sederhana."""
+    bagian = [f"{tugas.langkah_selesai}/{len(tugas.langkah)} langkah"] if tugas.langkah else []
+    bagian += ["catatan"] if tugas.catatan else []
+    bagian += ["tautan"] if tugas.tautan else []
+    bagian += [ULANG[tugas.ulang].lower()] if tugas.ulang else []
+    return ", ".join(bagian).capitalize()
+
+
 def kartu(tugas: Tugas, warna: str) -> None:
     """Satu tugas beserta tombolnya."""
     teks, kelas = teks_deadline(tugas)
+    gaya = "tk-usai" if tugas.selesai else ""
+    if st.session_state.sorot == tugas.id:
+        gaya += " beres" if tugas.selesai else " sorot"
     with st.container(key=f"kartu-{tugas.id}", gap="small"):
         st.html(
             f'<div class="tk-tab" style="background:{warna}">{escape(tugas.matkul)}</div>'
-            f'<p class="tk-isi {"tk-usai" if tugas.selesai else ""}">{escape(tugas.deskripsi)}</p>'
+            f'<p class="tk-isi {gaya}"><span>{escape(tugas.deskripsi)}</span></p>'
             f'<p class="tk-info"><span class="tk-tgl {kelas}">{teks}</span>'
             f'<span class="tk-pri {tugas.prioritas.lower()}">{PRIORITAS[tugas.prioritas]}</span></p>'
         )
+        if label := _label_rincian(tugas):
+            ikon = "checklist" if tugas.langkah else "repeat" if tugas.ulang else "notes"
+            if st.button(label, icon=f":material/{ikon}:", key=f"rinci-{tugas.id}", type="tertiary"):
+                dialog_rincian(tugas.id)
         with st.container(horizontal=True, gap="xsmall", vertical_alignment="center"):
             if tugas.selesai:
                 st.button(
