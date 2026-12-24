@@ -25,7 +25,7 @@ def tampilkan() -> None:
     with st.container(key="pintu"):
         with st.container(key="pintu-masuk"):
             st.html(
-                '<img src="app/static/logo-gerak.svg" alt="TugasKu" width="168" height="52">'
+                '<img src="app/static/logo-masuk.svg" alt="TugasKu" width="201" height="62">'
                 "<h1>Ketik tugasnya,<br>langsung masuk papan.</h1>"
                 "<p>Catat tugas kuliah dalam satu kalimat, lihat yang paling dekat deadline-nya, lalu kerjakan sampai selesai.</p>"
             )
