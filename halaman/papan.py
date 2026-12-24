@@ -39,20 +39,13 @@ with st.container(key="papan"):
             if not isi:
                 st.html('<p class="tk-hampa">Kosong</p>')
             if status == "Complete":
-                isi.reverse()
-                if len(isi) > BATAS_SELESAI and not st.session_state.get("semua_selesai"):
-                    sisa = len(isi) - BATAS_SELESAI
-                    isi = isi[:BATAS_SELESAI]
-                else:
-                    sisa = 0
+                cocok = {x.id for x in isi}
+                isi = [x for x in manajer.riwayat() if x.id in cocok]
+                sisa = len(isi) - BATAS_SELESAI
+                isi = isi[:BATAS_SELESAI]
             for tugas in isi:
                 t.kartu(tugas, warna[tugas.matkul])
-            if status == "Complete" and sisa:
-                st.button(
-                    f"Tampilkan {sisa} lagi",
-                    width="stretch",
-                    on_click=st.session_state.update,
-                    kwargs={"semua_selesai": True},
-                )
+            if status == "Complete" and sisa > 0:
+                st.page_link("halaman/riwayat.py", label=f"{sisa} lagi di Riwayat", icon=":material/history:")
 
 t.geser_kartu()

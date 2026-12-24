@@ -42,6 +42,7 @@ class Tugas:
         ulang: int = 0,
         langkah: list[Langkah] | None = None,
         id_penerus: int | None = None,
+        selesai_pada: datetime.date | str | None = None,
     ):
         self.id = id_tugas
         self.matkul = (matkul or "").strip() or "Umum"
@@ -54,6 +55,9 @@ class Tugas:
         self.ulang = ulang
         self.langkah = langkah or []
         self.id_penerus = id_penerus
+        if isinstance(selesai_pada, str):
+            selesai_pada = datetime.date.fromisoformat(selesai_pada)
+        self.selesai_pada = selesai_pada
 
     @property
     def deskripsi(self) -> str:
@@ -128,6 +132,11 @@ class Tugas:
         if nilai not in ULANG:
             raise ValueError("Pilihan pengulangan tidak dikenal.")
         self._ulang = nilai
+
+    @property
+    def selisih_selesai(self) -> int | None:
+        """Hari antara deadline dan tanggal selesai. Negatif berarti lebih awal."""
+        return (self.selesai_pada - self.deadline).days if self.selesai_pada else None
 
     @property
     def langkah_selesai(self) -> int:

@@ -85,4 +85,4 @@ def test_data_tetap_ada_setelah_dibuka_lagi(tmp_path):
 
 def test_data_contoh_dan_tabel(manajer):
     assert isi_data_contoh(manajer, KINI) == len(CONTOH) == len(manajer.tabel())
-    assert list(manajer.tabel().columns) == ["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Catatan", "Tautan"]
+    assert list(manajer.tabel().columns) == ["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Selesai pada", "Catatan", "Tautan"]

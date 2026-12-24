@@ -111,3 +111,30 @@ def test_database_lama_dilengkapi(tmp_path):
     for _ in range(2):
         tugas = ManajerTugas(Database(lokasi)).semua()
     assert [(t.id, t.deskripsi, t.catatan, t.ulang, t.langkah) for t in tugas] == [(7, "Lama", "", 0, [])]
+
+
+def test_riwayat(manajer, monkeypatch):
+    monkeypatch.setattr("manajer_tugas.hari_ini", lambda: KINI)
+    awal = manajer.tambah(Tugas("A", "Awal", KINI + datetime.timedelta(days=2)))
+    telat = manajer.tambah(Tugas("A", "Telat", KINI - datetime.timedelta(days=1)))
+    manajer.tambah(Tugas("A", "Belum", KINI))
+    manajer.tandai_selesai(awal.id)
+    manajer.tandai_selesai(telat.id)
+    assert {t.deskripsi: t.selisih_selesai for t in manajer.riwayat()} == {"Awal": -2, "Telat": 1}
+    # Mengubah tugas yang sudah selesai tidak menggeser tanggal selesainya.
+    monkeypatch.setattr("manajer_tugas.hari_ini", lambda: KINI + datetime.timedelta(days=9))
+    tugas = manajer.cari(awal.id)
+    tugas.catatan = "x"
+    manajer.ubah(tugas)
+    assert manajer.cari(awal.id).selesai_pada == KINI
+    manajer.ubah_status(awal.id, "In Progress")
+    assert manajer.cari(awal.id).selesai_pada is None
+    assert [t.deskripsi for t in manajer.riwayat()] == ["Telat"]
+
+
+def test_riwayat_database_lama(manajer):
+    tugas = manajer.tambah(Tugas("A", "Lama", KINI, status="Complete"))
+    manajer._db.jalankan("UPDATE tugas SET selesai_pada = NULL")
+    assert manajer.riwayat()[0].selisih_selesai is None
+    manajer.ubah(manajer.cari(tugas.id))
+    assert manajer.cari(tugas.id).selesai_pada is None

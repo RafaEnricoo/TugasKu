@@ -6,7 +6,7 @@ import pytest
 from conftest import AKAR
 from streamlit.testing.v1 import AppTest
 
-HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/fokus.py", "halaman/ringkasan.py"]
+HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/fokus.py", "halaman/riwayat.py", "halaman/ringkasan.py"]
 
 
 @pytest.fixture(params=["demo", "kosong"])

@@ -24,6 +24,14 @@ CONTOH = [
     ("Jaringan Komputer I", "Konfigurasi VLAN dua switch", 13, "Medium", "Pending"),
 ]
 
+# deskripsi -> berapa hari setelah deadline diselesaikan, negatif berarti lebih awal
+SELISIH_SELESAI = {
+    "Pivot dan dashboard di Excel": -1,
+    "Laporan jobsheet 5, membersihkan data dengan Pandas": 0,
+    "Latihan 12 soal subnetting": -2,
+    "Laporan jobsheet 5, polimorfisme": 1,
+    "Laporan jobsheet 7, sensor sederhana": -1,
+}
 # deskripsi -> isian tambahan
 TAMBAHAN = {
     "Laporan instalasi Active Directory": {
@@ -46,6 +54,7 @@ TAMBAHAN = {
 }
 # deskripsi, berapa hari yang lalu, menit
 SESI = [
+    ("Laporan jobsheet 7, sensor sederhana", 5, 25),
     ("Laporan instalasi Active Directory", 5, 50),
     ("Rakit sensor dan servo tempat sampah", 4, 25),
     ("Laporan instalasi Active Directory", 3, 75),
@@ -60,6 +69,8 @@ def isi_data_contoh(manajer: ManajerTugas, hari_ini: datetime.date) -> int:
         deadline = hari_ini + datetime.timedelta(days=selisih)
         isian = dict(TAMBAHAN.get(deskripsi, {}))
         isian["langkah"] = [Langkah(*x) for x in isian.get("langkah", [])]
+        if deskripsi in SELISIH_SELESAI:
+            isian["selesai_pada"] = deadline + datetime.timedelta(days=SELISIH_SELESAI[deskripsi])
         id_tugas[deskripsi] = manajer.tambah(Tugas(matkul, deskripsi, deadline, prioritas, status, **isian)).id
     for deskripsi, lalu, menit in SESI:
         manajer.catat_fokus(id_tugas[deskripsi], menit, hari_ini - datetime.timedelta(days=lalu))

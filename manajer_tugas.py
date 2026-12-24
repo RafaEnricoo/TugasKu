@@ -6,10 +6,13 @@ from collections import defaultdict
 import pandas as pd
 
 from database import Database
-from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI
+from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI, hari_ini
 from model import Langkah, SesiFokus, Tugas
 
-KOLOM = ["matkul", "deskripsi", "deadline", "prioritas", "status", "catatan", "tautan", "ulang", "id_penerus"]
+KOLOM = [
+    "matkul", "deskripsi", "deadline", "prioritas", "status",
+    "catatan", "tautan", "ulang", "id_penerus", "selesai_pada",
+]  # fmt: skip
 MAKS_MENIT_FOKUS = 180
 
 
@@ -20,6 +23,10 @@ class ManajerTugas:
         self._db = database
 
     def tambah(self, tugas: Tugas) -> Tugas:
+        if not tugas.selesai:
+            tugas.selesai_pada = None
+        elif tugas.selesai_pada is None:
+            tugas.selesai_pada = hari_ini()
         tanda = ", ".join("?" * len(KOLOM))
         kursor = self._db.jalankan(f"INSERT INTO tugas ({', '.join(KOLOM)}) VALUES ({tanda})", self._nilai(tugas))
         tugas.id = kursor.lastrowid
@@ -31,6 +38,10 @@ class ManajerTugas:
         if lama is None:
             return False
         tugas.id_penerus = lama.id_penerus
+        if not tugas.selesai:
+            tugas.selesai_pada = None
+        else:
+            tugas.selesai_pada = lama.selesai_pada if lama.selesai else hari_ini()
         if tugas.selesai and not lama.selesai:
             self._buat_penerus(tugas)
         elif lama.selesai and not tugas.selesai:
@@ -82,6 +93,17 @@ class ManajerTugas:
         return [
             SesiFokus(b["matkul"], b["menit"], datetime.date.fromisoformat(b["tanggal"]), b["id_tugas"]) for b in baris
         ]
+
+    def menit_per_tugas(self) -> dict[int, int]:
+        baris = self._db.ambil(
+            "SELECT id_tugas, SUM(menit) AS jumlah FROM fokus WHERE id_tugas IS NOT NULL GROUP BY id_tugas"
+        )
+        return {b["id_tugas"]: b["jumlah"] for b in baris}
+
+    def riwayat(self) -> list[Tugas]:
+        """Tugas yang selesai, dari yang terbaru. Yang tanggal selesainya tidak tercatat di akhir."""
+        selesai = [t for t in self.semua() if t.selesai]
+        return sorted(selesai, key=lambda t: (t.selesai_pada or datetime.date.min, t.deadline, t.id), reverse=True)
 
     def ubah_status(self, id_tugas: int, status: str) -> bool:
         tugas = self.cari(id_tugas)
@@ -142,17 +164,19 @@ class ManajerTugas:
                     "Deadline": t.deadline,
                     "Prioritas": PRIORITAS[t.prioritas],
                     "Status": STATUS[t.status],
+                    "Selesai pada": t.selesai_pada,
                     "Catatan": t.catatan,
                     "Tautan": t.tautan,
                 }
                 for t in self.semua()
             ],
-            columns=["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Catatan", "Tautan"],
+            columns=["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Selesai pada", "Catatan", "Tautan"],
         )
 
     @staticmethod
     def _nilai(tugas: Tugas) -> tuple:
-        return tuple(tugas.deadline.isoformat() if k == "deadline" else getattr(tugas, k) for k in KOLOM)
+        nilai = (getattr(tugas, k) for k in KOLOM)
+        return tuple(n.isoformat() if isinstance(n, datetime.date) else n for n in nilai)
 
     @staticmethod
     def _ke_tugas(baris, langkah) -> Tugas:

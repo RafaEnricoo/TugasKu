@@ -12,6 +12,7 @@ menu = [
     st.Page("halaman/papan.py", title="Papan tugas", icon=":material/view_kanban:"),
     st.Page("halaman/kalender.py", title="Kalender", icon=":material/calendar_month:"),
     st.Page("halaman/fokus.py", title="Fokus", icon=":material/timer:"),
+    st.Page("halaman/riwayat.py", title="Riwayat", icon=":material/history:"),
     st.Page("halaman/ringkasan.py", title="Ringkasan", icon=":material/monitoring:"),
 ]
 halaman = st.navigation(menu, position="top")

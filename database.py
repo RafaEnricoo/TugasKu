@@ -39,6 +39,7 @@ KOLOM_TAMBAHAN = {
     "catatan": "TEXT NOT NULL DEFAULT ''",
     "tautan": "TEXT NOT NULL DEFAULT ''",
     "ulang": "INTEGER NOT NULL DEFAULT 0",
+    "selesai_pada": "DATE",
     "id_penerus": "INTEGER REFERENCES tugas(id) ON DELETE SET NULL",
 }
 

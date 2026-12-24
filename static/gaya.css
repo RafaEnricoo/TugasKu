@@ -119,6 +119,17 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 .tk-bulan li.usai{opacity:.62;text-decoration:line-through}
 .tk-bulan li.lewat b:after{content:"Terlambat";display:block;color:var(--merah)}
 
+/* riwayat */
+[class*="st-key-riwayat-"]{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:.650rem 1rem .650rem 0;transition:border-color .15s}
+[class*="st-key-riwayat-"]:hover{border-color:#9DB3A8}
+.tk-riwayat{display:grid;grid-template-columns:4rem minmax(0,1fr) auto;align-items:center;gap:0 1rem}
+.tk-riwayat time{text-align:center;color:var(--redup);font-size:.800rem;border-right:4px solid var(--w)}
+.tk-riwayat time b{display:block;font:700 1.350rem/1.100 Bricolage,sans-serif;color:var(--tinta)}
+.stHtml .tk-riwayat p{margin:0;font-weight:550;overflow-wrap:anywhere}
+.tk-riwayat p b{display:block;font-size:.800rem;font-weight:650;color:var(--w)}
+.tk-riwayat div{display:grid;justify-items:end;font-size:.875rem;color:var(--redup)}
+.tk-riwayat .lewat{color:var(--merah);font-weight:600}
+
 /* ringkasan */
 .tk-angka{display:flex;flex-wrap:wrap;gap:1.500rem 3.500rem;margin:.500rem 0 1rem}
 .tk-angka div{font-size:.950rem;color:var(--redup)}
@@ -247,6 +258,9 @@ body:has(.tk-salinan){user-select:none}
   .tk-legenda{display:flex}
 }
 @media (max-width:700px){
+  .tk-riwayat{grid-template-columns:3.250rem minmax(0,1fr);gap:.150rem .800rem}.tk-riwayat time{grid-row:1/3}.tk-riwayat div{display:flex;flex-wrap:wrap;gap:0 .800rem;justify-content:flex-start}
+  [class*="st-key-riwayat-"] [class*="st-key-buka-"]{margin-left:4rem}
+  .stMain .st-key-menu-hp a p{font-size:.690rem;letter-spacing:-.010em}
   .st-key-papan [data-testid="stColumn"]{min-width:100%}
   .st-key-papan-tulis{padding:1.300rem 1.100rem}
   .stHtml .tk-garis .tk-rincian{display:none}
@@ -257,11 +271,11 @@ body:has(.tk-salinan){user-select:none}
   .tk-bulan>.hampa:not(.kini),.tk-bulan>.luar{display:none}
   .tk-bulan time{padding:0 .500rem 0 0}.tk-bulan .kini time{padding:0 .500rem}.tk-bulan time span{display:inline}
 }
-@media (max-width:1200px) and (min-width:1001px){
+@media (max-width:1320px) and (min-width:1101px){
   [data-testid="stTopNavLink"],.tk-tab-aktif .tk-label{padding:0 .650rem}[data-testid="stTopNavLink"] [data-testid="stIconMaterial"],.tk-label [data-testid="stIconMaterial"]{display:none}
 }
-@media (max-width:1200px){.st-key-tambah-atas button p{display:none}.st-key-tambah-atas button{padding:0 .800rem}}
-@media (max-width:1000px){
+@media (max-width:1320px){.st-key-tambah-atas button p{display:none}.st-key-tambah-atas button{padding:0 .800rem}}
+@media (max-width:1100px){
   [data-testid="stMain"]::-webkit-scrollbar-track{margin-bottom:4.200rem}
   [data-testid="stTopNav"],.tk-tab-aktif{display:none!important}
   [data-testid="stHeader"],.st-key-bilah{height:3.750rem}
