@@ -97,5 +97,3 @@ if klik.tugas:
     t.dialog_rincian(int(klik.tugas))
 elif klik.tanggal:
     t.dialog_tambah(datetime.date.fromisoformat(klik.tanggal))
-elif id_edit := st.session_state.pop("edit_dari_rincian", None):
-    t.dialog_edit(manajer.cari(id_edit))

@@ -271,6 +271,13 @@ def dialog_rincian(id_tugas: int) -> None:
         st.switch_page("halaman/fokus.py")
 
 
+def lanjut_edit() -> None:
+    """Buka formulir edit setelah tombol Edit di rincian ditekan. Streamlit hanya bisa membuka satu dialog sekaligus."""
+    tugas = ambil_manajer().cari(st.session_state.pop("edit_dari_rincian", None) or 0)
+    if tugas:
+        dialog_edit(tugas)
+
+
 @st.dialog("Hapus tugas ini?")
 def dialog_hapus(tugas: Tugas) -> None:
     st.markdown(f"**{escape(tugas.matkul)}**")

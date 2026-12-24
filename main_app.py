@@ -21,3 +21,4 @@ tampilan.bilah_atas(menu, halaman)
 tampilan.tampilkan_pesan()
 with st.container(key=f"hal-{halaman.title.lower().replace(' ', '-')}"):
     halaman.run()
+tampilan.lanjut_edit()
