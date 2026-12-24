@@ -3,7 +3,7 @@
 import datetime
 
 from manajer_tugas import ManajerTugas
-from model import Tugas
+from model import Langkah, Tugas
 
 # mata kuliah, deskripsi, selisih hari dari hari ini, prioritas, status
 CONTOH = [
@@ -24,9 +24,43 @@ CONTOH = [
     ("Jaringan Komputer I", "Konfigurasi VLAN dua switch", 13, "Medium", "Pending"),
 ]
 
+# deskripsi -> isian tambahan
+TAMBAHAN = {
+    "Laporan instalasi Active Directory": {
+        "langkah": [("Pasang Windows Server", True), ("Buat domain", True), ("Tulis pembahasan", False)],
+    },
+    "Diagram kelas aplikasi to-do list": {
+        "langkah": [
+            ("Daftar kelas dan atribut", True),
+            ("Hubungan antar kelas", True),
+            ("Gambar diagram", False),
+            ("Masukkan ke laporan", False),
+        ],
+        "catatan": "Pakai notasi UML. Kelas induk digambar paling atas.",
+    },
+    "Rakit sensor dan servo tempat sampah": {
+        "langkah": [("Uji sensor ultrasonik", True), ("Pasang servo", False), ("Rapikan kabel", False)],
+    },
+    "Presentasi produk teknologi": {"catatan": "Durasi 7 menit, tanpa membaca teks."},
+    "Kuis regresi linear": {"ulang": 1},
+}
+# deskripsi, berapa hari yang lalu, menit
+SESI = [
+    ("Laporan instalasi Active Directory", 5, 50),
+    ("Rakit sensor dan servo tempat sampah", 4, 25),
+    ("Laporan instalasi Active Directory", 3, 75),
+    ("Diagram kelas aplikasi to-do list", 1, 50),
+    ("Diagram kelas aplikasi to-do list", 0, 25),
+]
+
 
 def isi_data_contoh(manajer: ManajerTugas, hari_ini: datetime.date) -> int:
+    id_tugas = {}
     for matkul, deskripsi, selisih, prioritas, status in CONTOH:
         deadline = hari_ini + datetime.timedelta(days=selisih)
-        manajer.tambah(Tugas(matkul, deskripsi, deadline, prioritas, status))
+        isian = dict(TAMBAHAN.get(deskripsi, {}))
+        isian["langkah"] = [Langkah(*x) for x in isian.get("langkah", [])]
+        id_tugas[deskripsi] = manajer.tambah(Tugas(matkul, deskripsi, deadline, prioritas, status, **isian)).id
+    for deskripsi, lalu, menit in SESI:
+        manajer.catat_fokus(id_tugas[deskripsi], menit, hari_ini - datetime.timedelta(days=lalu))
     return len(CONTOH)
