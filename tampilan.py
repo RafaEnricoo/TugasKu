@@ -234,14 +234,21 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
             st.rerun()
 
 
+def _dialog_lengkap() -> None:
+    """Penanda di akhir dialog. Jendelanya baru ditampilkan setelah penanda ini ada, supaya tingginya tidak meloncat."""
+    st.html('<i class="tk-lengkap"></i>')
+
+
 @st.dialog("Tambah tugas")
 def dialog_tambah(tanggal: datetime.date | None = None) -> None:
     _formulir(None, tanggal)
+    _dialog_lengkap()
 
 
 @st.dialog("Edit tugas")
 def dialog_edit(tugas: Tugas) -> None:
     _formulir(tugas)
+    _dialog_lengkap()
 
 
 @st.dialog("Rincian tugas", on_dismiss="rerun")
@@ -270,6 +277,7 @@ def dialog_rincian(id_tugas: int) -> None:
     if not tugas.selesai and st.button("Kerjakan dengan timer", icon=":material/timer:", type="primary", width="stretch"):
         st.session_state.fokus_ke = tugas.id
         st.switch_page("halaman/fokus.py")
+    _dialog_lengkap()
 
 
 def lanjut_edit() -> None:
@@ -293,6 +301,7 @@ def dialog_hapus(tugas: Tugas) -> None:
         ambil_manajer().hapus(tugas.id)
         pesan("Tugas dihapus.", "delete")
         st.rerun()
+    _dialog_lengkap()
 
 
 # ---------- komponen ----------
