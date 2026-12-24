@@ -3,6 +3,9 @@
 const KUNCI = 'tugasku-fokus'
 const PILIHAN = [15, 25, 50]
 const ISTIRAHAT = 5
+const LANGKAH = 5
+const MAKS = { fokus: 90, istirahat: 30 }
+const KUNCI_LAMA = 'tugasku-lama-fokus' // pilihan terakhir diingat
 const baca = () => JSON.parse(sessionStorage.getItem(KUNCI) || 'null')
 const simpan = (s) => (s ? sessionStorage.setItem(KUNCI, JSON.stringify(s)) : sessionStorage.removeItem(KUNCI))
 const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
@@ -33,9 +36,11 @@ function kerangka() {
   return `
     <div class="tk-timer-atas"><span class="tk-timer-matkul"></span><button class="layar" title="Layar penuh" aria-label="Layar penuh">${LAYAR}</button></div>
     <p class="tk-timer-tugas"></p>
+    <div class="tk-timer-tengah"><button class="ubah" data-ubah="-1" aria-label="Kurangi 5 menit">−</button>
     <div class="tk-timer-angka" role="timer"><div class="angka"></div><div class="stabilo" aria-hidden="true"><div class="angka"></div></div></div>
+    <button class="ubah" data-ubah="1" aria-label="Tambah 5 menit">+</button></div>
     <div class="tk-timer-aksi">
-      <div class="tk-timer-pilih" role="group" aria-label="Lama belajar">${pilihan}<button data-menit="${ISTIRAHAT}">Istirahat ${ISTIRAHAT}</button></div>
+      <div class="tk-timer-pilih" role="group" aria-label="Lama belajar">${pilihan}<button data-menit="${ISTIRAHAT}" data-istirahat>Istirahat</button></div>
       <button class="akhiri"></button><button class="utama"></button>
     </div>`
 }
@@ -50,7 +55,17 @@ export default function ({ data, parentElement, setTriggerValue }) {
     parentElement.append(wadah)
   }
   const cari = (q) => wadah.querySelector(q)
-  let menit = Number(wadah.dataset.menit || 25)
+  const awal = Number(localStorage.getItem(KUNCI_LAMA))
+  let menit = Number(wadah.dataset.menit) || (awal >= LANGKAH && awal <= MAKS.fokus ? awal : 25)
+  let rehat = wadah.dataset.rehat === 'ya'
+
+  function atur(m, istirahat) {
+    rehat = istirahat
+    menit = Math.max(LANGKAH, Math.min(MAKS[rehat ? 'istirahat' : 'fokus'], m))
+    wadah.dataset.menit = menit
+    wadah.dataset.rehat = rehat ? 'ya' : ''
+    if (!rehat) localStorage.setItem(KUNCI_LAMA, menit)
+  }
 
   function catat(s, selesai) {
     const lama = Math.round((s.menit * 60000 - sisa(s)) / 60000)
@@ -88,7 +103,7 @@ export default function ({ data, parentElement, setTriggerValue }) {
     const ms = s ? sisa(s) : total * 60000
     const detik = Math.ceil(ms / 1000)
     const jalan = Boolean(s?.berakhir)
-    const istirahat = s ? s.istirahat : menit === ISTIRAHAT
+    const istirahat = s ? s.istirahat : rehat
     gambarAngka(`${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`, jalan)
     wadah.style.setProperty('--maju', 1 - ms / (total * 60000))
     wadah.style.setProperty('--w', istirahat ? '#2A5C4E' : (s || data).warna)
@@ -99,7 +114,14 @@ export default function ({ data, parentElement, setTriggerValue }) {
     cari('.akhiri').textContent = istirahat ? 'Akhiri' : 'Akhiri dan catat'
     cari('.akhiri').hidden = !s
     cari('.tk-timer-pilih').hidden = Boolean(s)
-    wadah.querySelectorAll('[data-menit]').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.menit) === menit))
+    wadah.querySelectorAll('[data-menit]').forEach((b) => {
+      const cocok = 'istirahat' in b.dataset ? rehat : !rehat && Number(b.dataset.menit) === menit
+      b.setAttribute('aria-pressed', cocok)
+    })
+    wadah.querySelectorAll('.ubah').forEach((b) => {
+      b.style.visibility = s ? 'hidden' : ''
+      b.disabled = b.dataset.ubah === '1' ? menit >= MAKS[rehat ? 'istirahat' : 'fokus'] : menit <= LANGKAH
+    })
   }
 
   function klik(e) {
@@ -110,11 +132,12 @@ export default function ({ data, parentElement, setTriggerValue }) {
       if (document.fullscreenElement) document.exitFullscreen()
       else wadah.requestFullscreen()
     } else if (tombol.dataset.menit) {
-      menit = Number(tombol.dataset.menit)
-      wadah.dataset.menit = menit
+      atur(Number(tombol.dataset.menit), 'istirahat' in tombol.dataset)
+    } else if (tombol.dataset.ubah) {
+      atur(menit + LANGKAH * Number(tombol.dataset.ubah), rehat)
     } else if (tombol.classList.contains('utama')) {
       siapkanSuara()
-      if (!s) simpan({ ...data, menit, istirahat: menit === ISTIRAHAT, berakhir: Date.now() + menit * 60000 })
+      if (!s) simpan({ ...data, menit, istirahat: rehat, berakhir: Date.now() + menit * 60000 })
       else if (s.berakhir) simpan({ ...s, sisa: sisa(s), berakhir: null })
       else simpan({ ...s, berakhir: Date.now() + s.sisa })
     } else if (s) catat(s, false)
