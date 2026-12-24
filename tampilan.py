@@ -95,14 +95,15 @@ def warna_matkul() -> dict[str, str]:
 # ---------- pesan ----------
 
 
-def pesan(teks: str) -> None:
+def pesan(teks: str, ikon: str = "check") -> None:
     """Simpan pesan supaya tetap muncul setelah halaman dimuat ulang."""
-    st.session_state.pesan = teks
+    st.session_state.pesan = (teks, ikon)
 
 
 def tampilkan_pesan() -> None:
-    if teks := st.session_state.pop("pesan", None):
-        st.toast(teks, icon=":material/check_circle:")
+    if isi := st.session_state.pop("pesan", None):
+        teks, ikon = isi
+        st.toast(teks, icon=f":material/{ikon}:")
 
 
 # ---------- animasi ----------
@@ -280,15 +281,17 @@ def lanjut_edit() -> None:
 
 @st.dialog("Hapus tugas ini?")
 def dialog_hapus(tugas: Tugas) -> None:
-    st.markdown(f"**{escape(tugas.matkul)}**")
-    st.text(tugas.deskripsi)
-    st.caption("Tugas yang sudah dihapus tidak bisa dikembalikan.")
+    st.html(
+        f'<div class="tk-dihapus" style="--w:{warna_matkul()[tugas.matkul]}"><b>{escape(tugas.matkul)}</b>'
+        f"<p>{escape(tugas.deskripsi)}</p><span>{teks_deadline(tugas)[0]}</span></div>"
+        '<p class="tk-ingat">Tugas yang sudah dihapus tidak bisa dikembalikan.</p>'
+    )
     batal, hapus = st.columns(2)
     if batal.button("Batal", width="stretch"):
         st.rerun()
     if hapus.button("Hapus tugas", type="primary", width="stretch", key="yakin-hapus"):
         ambil_manajer().hapus(tugas.id)
-        pesan("Tugas dihapus.")
+        pesan("Tugas dihapus.", "delete")
         st.rerun()
 
 
@@ -301,9 +304,9 @@ def catat_fokus(kunci: str) -> None:
     if not hasil:
         return
     if ambil_manajer().catat_fokus(int(hasil["id"]), int(hasil["menit"]), hari_ini()):
-        pesan(f"{hasil['menit']} menit belajar dicatat.")
+        pesan(f"{hasil['menit']} menit belajar dicatat.", "timer")
     else:
-        pesan("Belum sampai satu menit, jadi tidak dicatat.")
+        pesan("Belum sampai satu menit, jadi tidak dicatat.", "timer_off")
 
 
 def bilah_atas(menu: list, halaman) -> None:

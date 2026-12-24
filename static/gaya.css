@@ -339,6 +339,43 @@ body:has(.tk-salinan){user-select:none}
 [role="listbox"] [role="option"][aria-selected="true"] div{background:var(--kuning);color:#2A2000;font-weight:600}
 [data-testid="stSelectbox"] button svg,[data-testid="stMultiSelect"] button svg{transition:rotate .24s cubic-bezier(.2,.8,.3,1)}
 [data-testid="stSelectbox"]:has([aria-expanded="true"]) button:last-of-type svg,[data-testid="stMultiSelect"]:has([aria-expanded="true"]) button:last-of-type svg{rotate:180deg}
+/* jendela: kepalanya papan tulis, isinya kertas putih */
+[data-testid="stDialog"]{background:rgba(9,32,25,.55)!important}
+[data-testid="stDialog"]>div{background:#fff!important;border-radius:16px!important;margin-block:auto;box-shadow:0 36px 80px -24px rgba(4,20,15,.7)!important}
+[data-testid="stDialog"] [role="dialog"]>h2{background:var(--papan) radial-gradient(120% 220% at 85% 0,#1D5042 0,transparent 60%);border-radius:16px 16px 0 0;padding:1.050rem 1.500rem 1rem}
+[data-testid="stDialog"] [role="dialog"]>h2 p{font:700 1.500rem/1.200 Bricolage,sans-serif;letter-spacing:-.015em;color:var(--kapur)}
+[data-testid="stDialog"] [role="dialog"]>h2~div{padding-top:1.250rem}
+[data-testid="stDialog"] [role="dialog"]>button{top:1rem!important;right:1.100rem!important;width:2rem;height:2rem;display:grid;place-items:center;border-radius:8px;color:#BFD5CA!important;transition:background-color .15s,color .15s,rotate .25s cubic-bezier(.3,1.600,.6,1)}
+[data-testid="stDialog"] [role="dialog"]>button:hover{background:#2A5C4E;color:#fff!important;rotate:90deg}
+[data-testid="stDialog"] [role="dialog"]>button svg{width:14px;height:14px}
+[data-testid="stDialog"] [data-variant="segmented_control"]{transition:background-color .15s,color .15s}
+[data-testid="stDialog"] [data-variant="segmented_control"][data-selected="true"]{background:var(--kuning)!important;border-color:#D9A514!important;color:#2A2000!important;font-weight:650}
+.tk-dihapus{border:1px solid var(--garis);border-left:5px solid var(--w);border-radius:0 10px 10px 0;padding:.700rem 1rem;background:color-mix(in srgb,var(--w) 7%,#fff)}
+.tk-dihapus b{font-size:.875rem;font-weight:650;color:var(--w)}.stHtml .tk-dihapus p{margin:.050rem 0;font-size:1.100rem;font-weight:600;overflow-wrap:anywhere}.tk-dihapus span{font-size:.875rem;color:var(--redup)}
+.stHtml .tk-ingat{margin:.900rem 0 .250rem;font-size:.950rem;color:var(--redup)}
+
+/* pesan singkat di pojok: garis kuningnya menyusut sampai pesan hilang */
+[data-testid="stToastContainer"]{right:var(--tepi)!important;max-width:calc(100vw - var(--tepi) - 1rem)}[data-testid="stToast"]{max-width:100%}
+[data-testid="stToast"]{position:relative;align-items:center!important;overflow:hidden;padding:.850rem 1rem .950rem .900rem!important;background:var(--papan) radial-gradient(120% 220% at 85% 0,#1D5042 0,transparent 60%)!important;color:var(--kapur)!important;border:1px solid #2F6354!important;border-radius:12px!important;box-shadow:0 20px 44px -16px rgba(4,20,15,.65)!important;animation:pesan-masuk .42s cubic-bezier(.2,.9,.3,1.150),pesan-pergi .25s ease-in 3.850s forwards}
+[data-testid="stToast"]::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--kuning);transform-origin:0 50%;animation:pesan-waktu 3.900s linear forwards}
+[data-testid="stToast"]:hover,[data-testid="stToast"]:hover::after{animation-play-state:paused}
+[data-testid="stToast"] p{color:var(--kapur);font-weight:550;line-height:1.400}
+[data-testid="stToast"]>div{align-items:center!important}
+[data-testid="stToast"]>div>span:first-child{display:grid;place-items:center;flex:none;width:2.500rem;height:2.250rem;margin:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 132' preserveAspectRatio='none'%3E%3Cpath d='M6 10C60 6 230 5 292 2C298 2 297 10 296 18L298 45L296 75L298 100L296 118C297 125 294 126 288 126C200 126 70 128 8 130C2 130 3 122 4 112L2 85L4 55L2 30C3 16 2 10 6 10z' fill='%23F7C437'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;animation:pesan-stabilo .4s cubic-bezier(.4,0,.2,1) .18s backwards}
+[data-testid="stToast"] [data-testid="stToastDynamicIcon"]{color:#2A2000!important;font-size:1.400rem;font-variation-settings:"wght" 600;animation:pesan-ikon .4s cubic-bezier(.3,1.600,.6,1) .36s backwards}
+[data-testid="stToast"]>button{align-self:center!important;width:1.900rem;height:1.900rem;margin:0!important;display:grid;place-items:center;border-radius:7px;color:#9DBBAE!important;transition:background-color .15s,color .15s}
+[data-testid="stToast"]>button:hover{background:#2A5C4E;color:#fff!important}
+@keyframes pesan-masuk{from{opacity:0;translate:40px 0;scale:.96}}
+@keyframes pesan-pergi{to{opacity:0;translate:30px 0}}
+@keyframes pesan-waktu{to{transform:scaleX(0)}}
+@keyframes pesan-stabilo{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes pesan-ikon{from{opacity:0;scale:.3;rotate:-25deg}}
+
+/* keterangan kecil saat kursor di atas tombol */
+[data-testid="stTooltipContent"]{background:var(--papan)!important;border:0!important;border-radius:7px!important;box-shadow:0 10px 22px -10px rgba(4,20,15,.6)!important;animation:keterangan .18s cubic-bezier(.2,.8,.3,1)}
+[data-testid="stTooltipContent"] p{color:var(--kapur)!important;font-size:.875rem;font-weight:550}
+@keyframes keterangan{from{opacity:0;translate:0 5px;scale:.95}}
+
 [data-testid="stDialog"]{animation:pudar .2s ease-out}
 [data-testid="stDialog"] [role="dialog"]{animation:dialog-buka .3s cubic-bezier(.2,.8,.3,1)}
 [data-testid="stDialog"][data-exiting]{animation:pudar .15s ease-in reverse forwards}
@@ -354,8 +391,8 @@ body:has(.tk-salinan){user-select:none}
   [data-testid="stMain"]::-webkit-scrollbar-track{margin:4.375rem 0 6px;background:repeating-linear-gradient(#A9BDB2 0 1px,transparent 1px 40px) 100% 0/9px 100% no-repeat,repeating-linear-gradient(#C3D1C9 0 1px,transparent 1px 8px) 100% 0/5px 100% no-repeat}
   [data-testid="stMain"]::-webkit-scrollbar-thumb{min-height:84px;border:solid transparent;border-width:0 5px 0 1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 5a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v5H0z' fill='%23E58B7B'/%3E%3Cpath d='M8 .1A5 5 0 0 1 12 5v5H8z' fill='%23C96F60'/%3E%3Cpath d='M0 9h12v9H0z' fill='%23C3CFC8'/%3E%3Cpath d='M0 11.500h12M0 15h12' stroke='%238FA199' stroke-width='1.200'/%3E%3C/svg%3E") top/12px 18px no-repeat padding-box,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 22'%3E%3Cpath d='M0 0h4v5H0z' fill='%23FFD75E'/%3E%3Cpath d='M4 0h4v5H4z' fill='%23F7C437'/%3E%3Cpath d='M8 0h4v5H8z' fill='%23D9A31C'/%3E%3Cpath d='M0 4q2 3 4 0q2 3 4 0q2 3 4 0L7.500 19h-3z' fill='%23EBCFA0'/%3E%3Cpath d='M8 4q2 3 4 0L7.500 19H6.500z' fill='%23D3B27D'/%3E%3Cpath d='M4 15.500h4L6.700 21.400a.8.8 0 0 1-1.400 0z' fill='%2314231E'/%3E%3C/svg%3E") bottom/12px 22px no-repeat padding-box,linear-gradient(90deg,#FFD75E 4px,#F7C437 4px 8px,#D9A31C 8px) 0 17px/12px calc(100% - 38px) no-repeat padding-box}
 }
-[role="listbox"]::-webkit-scrollbar,[role="dialog"] ::-webkit-scrollbar,[data-baseweb="popover"] ::-webkit-scrollbar{width:8px;height:8px}
-[role="listbox"]::-webkit-scrollbar-thumb,[role="dialog"] ::-webkit-scrollbar-thumb,[data-baseweb="popover"] ::-webkit-scrollbar-thumb{background:#A9BDB2;border-radius:4px}
+[data-testid="stDialog"]::-webkit-scrollbar,[role="listbox"]::-webkit-scrollbar,[role="dialog"] ::-webkit-scrollbar,[data-baseweb="popover"] ::-webkit-scrollbar{width:8px;height:8px}
+[data-testid="stDialog"]::-webkit-scrollbar-thumb,[role="listbox"]::-webkit-scrollbar-thumb,[role="dialog"] ::-webkit-scrollbar-thumb,[data-baseweb="popover"] ::-webkit-scrollbar-thumb{background:#A9BDB2;border-radius:4px}
 
 @media (max-width:1460px){
   .stMain [class*="st-key-kartu-"] .stButton button{padding-left:.450rem;padding-right:.500rem}
@@ -373,6 +410,7 @@ body:has(.tk-salinan){user-select:none}
 @media (max-width:700px){
   .tk-timer{padding:1rem 1rem 1.250rem}.tk-timer-tengah{gap:0;margin:1rem -.500rem .500rem}.tk-timer-angka{font-size:18.500vw}.tk-timer .ubah{width:2.500rem;height:2.500rem;font-size:1.400rem}
   .tk-timer-pilih{width:100%}.tk-timer-pilih button{flex:1;padding:0 .250rem;font-size:.875rem;height:3rem}.tk-timer .utama,.tk-timer .akhiri{flex:1 1 9rem;min-width:0;padding:0 .500rem}
+  [data-testid="stDialog"] [data-testid="stButtonGroup"]>div{flex-wrap:nowrap}[data-testid="stDialog"] [data-variant="segmented_control"]{padding:.250rem .200rem;min-width:0;flex:1 1 auto}[data-testid="stDialog"] [data-variant="segmented_control"] p{font-size:.850rem;letter-spacing:-.010em}
   .tk-sisa{font-size:.950rem;min-width:3.600rem;padding-right:.600rem}
   [data-testid="stHeaderLogo"]{height:2.250rem}
   .tk-riwayat{grid-template-columns:3.250rem minmax(0,1fr);gap:.150rem .800rem}.tk-riwayat time{grid-row:1/3}.tk-riwayat div{display:flex;flex-wrap:wrap;gap:.250rem .800rem}.tk-riwayat div span:empty{display:none}
