@@ -8,15 +8,17 @@ BATAS_SELESAI = 5
 manajer = t.ambil_manajer()
 semua = manajer.semua()
 belum = sum(not x.selesai for x in semua)
-t.kepala("Papan tugas", f"{belum} belum selesai dari {len(semua)} tugas" if semua else "")
 
 if not semua:
+    t.kepala("Papan tugas")
     t.kosong()
     st.stop()
 
 warna = t.warna_matkul()
-cari, matkul, prioritas = st.columns(3, gap="medium")
-kata = cari.text_input("Cari", placeholder="Cari tugas atau mata kuliah", icon=":material/search:", label_visibility="collapsed")
+with st.container(key="kepala-papan"):
+    judul, cari, matkul, prioritas = st.columns([1.35, 1, 1, 1], gap="medium", vertical_alignment="center")
+judul.html(f"<h1>Papan tugas</h1><p>{belum} belum selesai dari {len(semua)} tugas</p>")
+kata = cari.text_input("Cari", placeholder="Cari tugas", icon=":material/search:", label_visibility="collapsed")
 pilih_matkul = matkul.multiselect("Mata kuliah", list(warna), placeholder="Semua mata kuliah", label_visibility="collapsed")
 pilih_prioritas = prioritas.multiselect(
     "Prioritas",
@@ -25,6 +27,7 @@ pilih_prioritas = prioritas.multiselect(
     placeholder="Semua prioritas",
     label_visibility="collapsed",
 )
+disaring = bool(kata.strip() or pilih_matkul or pilih_prioritas)
 hasil = manajer.saring(kata, pilih_matkul, pilih_prioritas)
 
 if not hasil:
@@ -37,7 +40,11 @@ with st.container(key="papan"):
         with kolom, st.container(key=f"kolom-{list(STATUS).index(status)}"):
             st.html(f'<h2 class="tk-kolom">{nama}<span>{len(isi)}</span></h2>')
             if not isi:
-                st.html('<p class="tk-hampa">Kosong</p>')
+                pesan = "Tidak ada yang cocok" if disaring else "Belum ada tugas di sini"
+                st.html(
+                    f'<div class="tk-jatuhkan"><span class="geser">Seret tugas ke sini</span>'
+                    f'<span class="sentuh">{pesan}</span></div>'
+                )
             if status == "Complete":
                 cocok = {x.id for x in isi}
                 isi = [x for x in manajer.riwayat() if x.id in cocok]
@@ -46,6 +53,7 @@ with st.container(key="papan"):
             for tugas in isi:
                 t.kartu(tugas, warna[tugas.matkul])
             if status == "Complete" and sisa > 0:
-                st.page_link("halaman/riwayat.py", label=f"{sisa} lagi di Riwayat", icon=":material/history:")
+                with st.container(key="lagi"):
+                    st.page_link("halaman/riwayat.py", label=f"{sisa} lagi di Riwayat", icon=":material/history:", width="stretch")
 
 t.geser_kartu()
