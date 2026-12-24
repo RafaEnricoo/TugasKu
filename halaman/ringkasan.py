@@ -64,7 +64,7 @@ with kiri, st.container(key="grafik-minggu"):
         st.altair_chart(
             rapikan(
                 alt.Chart(minggu)
-                .mark_bar(size=34, stroke="#fff", strokeWidth=2)
+                .mark_bar(size=48, stroke="#fff", strokeWidth=2)
                 .encode(
                     x=alt.X("Minggu:N", sort=list(dict.fromkeys(minggu["Minggu"])), title=None, axis=alt.Axis(labelAngle=0)),
                     y=alt.Y("Jumlah:Q", title=None, axis=alt.Axis(tickMinStep=1, format="d")),
@@ -86,9 +86,9 @@ with kanan, st.container(key="grafik-matkul"):
     st.altair_chart(
         rapikan(
             alt.Chart(matkul)
-            .mark_bar(size=20, stroke="#fff", strokeWidth=2)
+            .mark_bar(size=22, stroke="#fff", strokeWidth=2)
             .encode(
-                y=alt.Y("Mata kuliah:N", sort=urutan, title=None, axis=alt.Axis(labelLimit=190, domain=False)),
+                y=alt.Y("Mata kuliah:N", sort=urutan, title=None, axis=alt.Axis(labelLimit=240, domain=False)),
                 x=alt.X("Jumlah:Q", title=None, axis=alt.Axis(tickMinStep=1, format="d")),
                 color=WARNA,
                 order=URUT,

@@ -15,11 +15,15 @@ if not semua:
     st.stop()
 
 warna = t.warna_matkul()
-cari, matkul, prioritas = st.columns([2, 2, 2], vertical_alignment="bottom")
-kata = cari.text_input("Cari", placeholder="Nama tugas atau mata kuliah", icon=":material/search:")
-pilih_matkul = matkul.multiselect("Mata kuliah", list(warna), placeholder="Semua mata kuliah")
+cari, matkul, prioritas = st.columns(3, gap="medium")
+kata = cari.text_input("Cari", placeholder="Cari tugas atau mata kuliah", icon=":material/search:", label_visibility="collapsed")
+pilih_matkul = matkul.multiselect("Mata kuliah", list(warna), placeholder="Semua mata kuliah", label_visibility="collapsed")
 pilih_prioritas = prioritas.multiselect(
-    "Prioritas", list(PRIORITAS), format_func=PRIORITAS.get, placeholder="Semua prioritas"
+    "Prioritas",
+    list(PRIORITAS),
+    format_func=PRIORITAS.get,
+    placeholder="Semua prioritas",
+    label_visibility="collapsed",
 )
 hasil = manajer.saring(kata, pilih_matkul, pilih_prioritas)
 
@@ -28,7 +32,7 @@ if not hasil:
     st.stop()
 
 with st.container(key="papan"):
-    for kolom, (status, nama) in zip(st.columns(4, gap="small"), STATUS.items()):
+    for kolom, (status, nama) in zip(st.columns(4, gap="medium"), STATUS.items()):
         isi = [x for x in hasil if x.status == status]
         with kolom:
             st.html(f'<h2 class="tk-kolom">{nama}<span>{len(isi)}</span></h2>')

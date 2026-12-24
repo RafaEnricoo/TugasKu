@@ -2,6 +2,7 @@
 
 import datetime
 import tempfile
+from collections.abc import Callable
 from html import escape
 from pathlib import Path
 
@@ -31,6 +32,9 @@ BULAN = [
 # Warna pembatas binder. Mata kuliah kesembilan dan seterusnya memakai abu-abu.
 WARNA_MATKUL = ["#2F6FDE", "#D9480F", "#7A4FD0", "#0E8A7D", "#C2307A", "#8A6A00", "#4D7C0F", "#A33A3A"]
 WARNA_LAIN = "#5E6E67"
+
+# Tulisan tombol untuk memindahkan tugas ke status berikutnya.
+LANJUT = {"In Progress": "Kerjakan", "Need Approval": "Ajukan"}
 
 
 def pasang_gaya() -> None:
@@ -183,10 +187,12 @@ def dialog_hapus(tugas: Tugas) -> None:
 # ---------- komponen ----------
 
 
-def kepala(judul: str, keterangan: str = "") -> None:
-    """Judul halaman dengan tombol tambah di kanannya."""
+def kepala(judul: str, keterangan: str = "", tombol_lain: Callable[[], None] | None = None) -> None:
+    """Judul halaman dengan tombol tambah, dan tombol lain bila ada, di kanannya."""
     with st.container(horizontal=True, vertical_alignment="center", key="kepala"):
         st.html(f"<h1>{escape(judul)}</h1><p>{escape(keterangan)}</p>")
+        if tombol_lain:
+            tombol_lain()
         if st.button("Tambah tugas", type="primary", icon=":material/add:", key="tambah", width="content"):
             dialog_tambah()
 
@@ -228,7 +234,7 @@ def kartu(tugas: Tugas, warna: str) -> None:
                 lanjut = tugas.status_berikutnya
                 if lanjut != "Complete":
                     st.button(
-                        "", icon=":material/arrow_forward:", key=f"lanjut-{tugas.id}",
+                        LANJUT[lanjut], key=f"lanjut-{tugas.id}",
                         help=f"Pindah ke {STATUS[lanjut]}",
                         on_click=aksi_status, args=(tugas.id, lanjut),
                     )  # fmt: skip

@@ -28,12 +28,15 @@ def ke_bulan_ini() -> None:
     st.session_state.bulan = kini.replace(day=1)
 
 
+def navigasi() -> None:
+    with st.container(horizontal=True, gap="xsmall", width="content", key="geser"):
+        st.button("", icon=":material/chevron_left:", help="Bulan sebelumnya", key="mundur", on_click=geser, args=(-1,))
+        st.button("Bulan ini", key="kini", on_click=ke_bulan_ini)
+        st.button("", icon=":material/chevron_right:", help="Bulan berikutnya", key="maju", on_click=geser, args=(1,))
+
+
 bulan_ini = [x for x in semua if (x.deadline.year, x.deadline.month) == (awal.year, awal.month)]
-t.kepala(f"{t.BULAN[awal.month - 1]} {awal.year}", f"{len(bulan_ini)} deadline bulan ini")
-with st.container(horizontal=True, gap="xsmall", key="geser"):
-    st.button("", icon=":material/chevron_left:", help="Bulan sebelumnya", key="mundur", on_click=geser, args=(-1,))
-    st.button("Bulan ini", key="kini", on_click=ke_bulan_ini)
-    st.button("", icon=":material/chevron_right:", help="Bulan berikutnya", key="maju", on_click=geser, args=(1,))
+t.kepala(f"{t.BULAN[awal.month - 1]} {awal.year}", f"{len(bulan_ini)} deadline bulan ini", navigasi)
 
 warna = t.warna_matkul()
 
