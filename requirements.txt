@@ -1,4 +1,3 @@
-streamlit
-matplotlib
-datetime
-pandas 
+streamlit>=1.69,<2
+pandas
+altair

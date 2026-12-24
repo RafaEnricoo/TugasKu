@@ -1,38 +1,94 @@
-# model.py
+"""Kelas Tugas: satu tugas kuliah beserta aturan yang melekat padanya."""
+
 import datetime
 
+from konfigurasi import PRIORITAS, PRIORITAS_AWAL, STATUS, STATUS_AWAL, STATUS_SELESAI
+
+
 class Tugas:
-    """Merepresentasikan satu entitas tugas (To-Do Item)."""
+    """Satu tugas kuliah. Data divalidasi saat diisi, jadi objek ini selalu sah."""
 
-    def __init__(self, matkul: str, deskripsi: str, deadline: datetime.date | str,
-                 prioritas: str, status: str, id_tugas: int | None = None):
+    def __init__(
+        self,
+        matkul: str,
+        deskripsi: str,
+        deadline: datetime.date | str,
+        prioritas: str = PRIORITAS_AWAL,
+        status: str = STATUS_AWAL,
+        id_tugas: int | None = None,
+    ):
         self.id = id_tugas
-        self.matkul = matkul.strip() if matkul else "Umum"
-        self.deskripsi = deskripsi.strip() if deskripsi else "Tanpa Deskripsi"
-        self.prioritas = prioritas if prioritas else "Medium"
-        self.status = status if status else "Pending"
+        self.matkul = (matkul or "").strip() or "Umum"
+        self.deskripsi = deskripsi
+        self.deadline = deadline
+        self.prioritas = prioritas
+        self.status = status
 
-        # Validasi dan konversi tanggal
-        if isinstance(deadline, datetime.date):
-            self.deadline = deadline
-        elif isinstance(deadline, str):
+    @property
+    def deskripsi(self) -> str:
+        return self._deskripsi
+
+    @deskripsi.setter
+    def deskripsi(self, nilai: str) -> None:
+        nilai = (nilai or "").strip()
+        if not nilai:
+            raise ValueError("Deskripsi tugas belum diisi.")
+        self._deskripsi = nilai
+
+    @property
+    def deadline(self) -> datetime.date:
+        return self._deadline
+
+    @deadline.setter
+    def deadline(self, nilai: datetime.date | str) -> None:
+        if isinstance(nilai, str):
             try:
-                self.deadline = datetime.datetime.strptime(deadline, "%Y-%m-%d").date()
+                nilai = datetime.date.fromisoformat(nilai)
             except ValueError:
-                self.deadline = datetime.date.today()
-                print(f"Peringatan: Format tanggal '{deadline}' salah, gunakan YYYY-MM-DD.")
-        else:
-            self.deadline = datetime.date.today()
-            print("Peringatan: Tipe data deadline tidak valid, default hari ini digunakan.")
+                raise ValueError(f"Tanggal '{nilai}' tidak sesuai format TTTT-BB-HH.") from None
+        elif isinstance(nilai, datetime.datetime):
+            nilai = nilai.date()
+        if not isinstance(nilai, datetime.date):
+            raise ValueError("Deadline belum diisi.")
+        self._deadline = nilai
+
+    @property
+    def prioritas(self) -> str:
+        return self._prioritas
+
+    @prioritas.setter
+    def prioritas(self, nilai: str) -> None:
+        if nilai not in PRIORITAS:
+            raise ValueError(f"Prioritas '{nilai}' tidak dikenal.")
+        self._prioritas = nilai
+
+    @property
+    def status(self) -> str:
+        return self._status
+
+    @status.setter
+    def status(self, nilai: str) -> None:
+        if nilai not in STATUS:
+            raise ValueError(f"Status '{nilai}' tidak dikenal.")
+        self._status = nilai
+
+    @property
+    def selesai(self) -> bool:
+        return self.status == STATUS_SELESAI
+
+    @property
+    def status_berikutnya(self) -> str | None:
+        """Status setelah status sekarang, atau None jika sudah selesai."""
+        urutan = list(STATUS)
+        posisi = urutan.index(self.status) + 1
+        return urutan[posisi] if posisi < len(urutan) else None
+
+    def sisa_hari(self, hari_ini: datetime.date) -> int:
+        """Jumlah hari menuju deadline. Negatif berarti sudah lewat."""
+        return (self.deadline - hari_ini).days
+
+    def terlambat(self, hari_ini: datetime.date) -> bool:
+        return not self.selesai and self.sisa_hari(hari_ini) < 0
 
     def __repr__(self) -> str:
-        return f"Tugas(ID:{self.id}, Matkul:'{self.matkul}', '{self.deskripsi}', Deadline:{self.deadline}, Prioritas:{self.prioritas}, Status:{self.status})"
-
-    def to_dict(self) -> dict:
-        return {
-            "matkul": self.matkul,
-            "deskripsi": self.deskripsi,
-            "deadline": self.deadline.strftime("%Y-%m-%d"),
-            "prioritas": self.prioritas,
-            "status": self.status
-        }
+        return f"Tugas({self.id}, {self.matkul!r}, {self.deskripsi!r}, {self.deadline}, {self.prioritas}, {self.status})"

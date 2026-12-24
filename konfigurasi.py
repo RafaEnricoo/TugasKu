@@ -1,17 +1,35 @@
-# konfigurasi.py
+"""Pengaturan dan daftar pilihan yang dipakai di seluruh aplikasi."""
+
+import datetime
 import os
+from pathlib import Path
 
-# Lokasi file database SQLite (di direktori yang sama dengan script)
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-NAMA_DB = 'todolist.db'
-DB_PATH = os.path.join(BASE_DIR, NAMA_DB)
+DIREKTORI = Path(__file__).resolve().parent
+LOKASI_DB = Path(os.environ.get("TUGASKU_DB", DIREKTORI / "todolist.db"))
 
-# Daftar prioritas yang tersedia
-DAFTAR_PRIORITAS = ["Urgent","High", "Medium", "Low"]
+# Mode demo: tiap pengunjung mendapat database sementara berisi data contoh.
+MODE_DEMO = os.environ.get("TUGASKU_DEMO", "") == "1"
 
-# Status tugas yang mungkin
-STATUS_TUGAS = ["In Progress","Need Approval","Pending", "Complete"]
+# Nilai yang disimpan di database -> teks yang tampil di layar.
+STATUS = {
+    "Pending": "Belum mulai",
+    "In Progress": "Dikerjakan",
+    "Need Approval": "Menunggu persetujuan",
+    "Complete": "Selesai",
+}
+PRIORITAS = {
+    "Urgent": "Mendesak",
+    "High": "Tinggi",
+    "Medium": "Sedang",
+    "Low": "Rendah",
+}
+STATUS_AWAL = "Pending"
+STATUS_SELESAI = "Complete"
+PRIORITAS_AWAL = "Medium"
 
-# Default nilai jika user tidak memilih
-PRIORITAS_DEFAULT = "Medium"
-STATUS_DEFAULT = "Pending"
+WIB = datetime.timezone(datetime.timedelta(hours=7))
+
+
+def hari_ini() -> datetime.date:
+    """Tanggal hari ini menurut WIB, walaupun server memakai zona waktu lain."""
+    return datetime.datetime.now(WIB).date()
