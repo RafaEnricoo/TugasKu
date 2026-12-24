@@ -108,7 +108,31 @@ function pasangTab() {
   }
 }
 
+// Streamlit mencabut jendela seketika saat ditutup. Salinannya dipudarkan sebentar supaya tidak lenyap mendadak.
+function haluskanTutup() {
+  if (document.tkPengamat || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const JENDELA = '[data-testid="stDialog"]'
+  document.tkPengamat = new MutationObserver((catatan) => {
+    for (const { removedNodes } of catatan) {
+      for (const e of removedNodes) {
+        const asli = e.nodeType !== 1 || e.classList.contains('tk-pergi') ? null : e.matches(JENDELA) ? e : e.querySelector(JENDELA)
+        if (!asli?.querySelector('.tk-lengkap')) continue
+        const salinan = asli.cloneNode(true)
+        salinan.classList.add('tk-pergi')
+        salinan.inert = true
+        document.body.append(salinan)
+        const lama = { duration: 170, easing: 'ease-in', fill: 'forwards' }
+        salinan.firstElementChild.animate({ transform: ['none', 'translateY(10px) scale(.985)'] }, lama)
+        salinan.animate({ opacity: [1, 0] }, lama)
+        setTimeout(() => salinan.remove(), 170)
+      }
+    }
+  })
+  document.tkPengamat.observe(document.body, { childList: true, subtree: true })
+}
+
 export default function ({ parentElement, setTriggerValue }) {
+  haluskanTutup()
   let wadah = parentElement.querySelector('.tk-penanda')
   if (!wadah) {
     wadah = document.createElement('div')

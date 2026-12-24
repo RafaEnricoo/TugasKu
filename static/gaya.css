@@ -376,10 +376,12 @@ body:has(.tk-salinan){user-select:none}
 [data-testid="stTooltipContent"] p{color:var(--kapur)!important;font-size:.875rem;font-weight:550}
 @keyframes keterangan{from{opacity:0;translate:0 5px;scale:.95}}
 
-[data-testid="stDialog"]{animation:pudar .2s ease-out}
+/* Streamlit memasang animasinya sendiri selama data-entering. Tanpa baris ini animasinya terputar dua kali dan jendelanya berkedip. */
+[data-testid="stDialog"]{animation:none!important}
+[data-testid="stDialog"][data-entering]{animation:pudar .2s ease-out!important}
+.tk-pergi{pointer-events:none}[data-testid="stDialog"].tk-pergi>div{animation:none!important;opacity:1!important}
 [data-testid="stDialog"]>div:has(.tk-lengkap):not(:has([data-testid="stSkeleton"])){opacity:1;animation:dialog-buka .26s cubic-bezier(.2,.8,.3,1);will-change:transform,opacity}
 .stElementContainer:has(.tk-lengkap){display:none}
-[data-testid="stDialog"][data-exiting]{animation:pudar .15s ease-in reverse forwards}
 @keyframes pudar{from{opacity:0}}
 @keyframes dialog-buka{from{opacity:0;transform:translateY(18px) scale(.985)}}
 @keyframes dialog-cadangan{to{opacity:1}}
