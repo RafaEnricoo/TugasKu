@@ -40,7 +40,7 @@ LANJUT = {"In Progress": "Kerjakan", "Need Approval": "Ajukan"}
 
 
 def pasang_gaya() -> None:
-    st.logo(str(DIREKTORI / "static" / "logo.svg"), size="large")
+    st.logo(str(DIREKTORI / "static" / "logo-terang.svg"), size="large")
     st.html(DIREKTORI / "static" / "gaya.css")
 
 
@@ -266,14 +266,43 @@ def dialog_hapus(tugas: Tugas) -> None:
 # ---------- komponen ----------
 
 
+def catat_fokus(kunci: str) -> None:
+    """Dipanggil timer, baik dari halaman Fokus maupun dari bilah atas."""
+    hasil = st.session_state[kunci].usai
+    if not hasil:
+        return
+    if ambil_manajer().catat_fokus(int(hasil["id"]), int(hasil["menit"]), hari_ini()):
+        pesan(f"{hasil['menit']} menit belajar dicatat.")
+    else:
+        pesan("Belum sampai satu menit, jadi tidak dicatat.")
+
+
+def bilah_atas(menu: list, halaman) -> None:
+    """Isi kanan bilah atas: timer yang sedang berjalan dan tombol tambah. Di HP ada menu bawah."""
+    terlambat = sum(x.terlambat(hari_ini()) for x in ambil_manajer().semua())
+    if terlambat:
+        # Angka tugas terlambat menempel di menu Hari ini.
+        st.html(f"<style>:root{{--terlambat:'{terlambat}'}}</style>")
+    with st.container(key="bilah", horizontal=True, vertical_alignment="center", width="content"):
+        hasil = komponen("penanda")(
+            key="penanda", on_usai_change=lambda: catat_fokus("penanda"), on_buka_change=lambda: None, width="content"
+        )
+        if st.button("Tambah tugas", icon=":material/add:", key="tambah-atas", type="primary"):
+            dialog_tambah()
+    with st.container(key="menu-hp", horizontal=True):
+        for i, h in enumerate(menu):
+            with st.container(key=f"hp-{i}-{'kini' if h.title == halaman.title else 'lain'}"):
+                st.page_link(h, label=h.title.replace(" tugas", ""), icon=h.icon)
+    if hasil.buka:
+        st.switch_page("halaman/fokus.py")
+
+
 def kepala(judul: str, keterangan: str = "", tombol_lain: Callable[[], None] | None = None) -> None:
-    """Judul halaman dengan tombol tambah, dan tombol lain bila ada, di kanannya."""
+    """Judul halaman, dengan tombol lain bila ada di kanannya."""
     with st.container(horizontal=True, vertical_alignment="center", key="kepala"):
         st.html(f"<h1>{escape(judul)}</h1><p>{escape(keterangan)}</p>")
         if tombol_lain:
             tombol_lain()
-        if st.button("Tambah tugas", type="primary", icon=":material/add:", key="tambah", width="content"):
-            dialog_tambah()
 
 
 def komponen(nama: str) -> Callable:

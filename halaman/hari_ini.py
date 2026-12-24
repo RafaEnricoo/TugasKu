@@ -83,7 +83,7 @@ with st.container(key="papan-tulis"):
             label_visibility="collapsed",
         )
         st.form_submit_button(
-            "Tambah tugas", type="primary", icon=":material/add:", key="tambah", on_click=t.tulis_cepat
+            "Tambah", icon=":material/keyboard_return:", key="tambah", on_click=t.tulis_cepat
         )
     if galat := st.session_state.pop("galat_kalimat", None):
         st.html(f'<p class="tk-galat" role="alert">{escape(galat)}</p>')

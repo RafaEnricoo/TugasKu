@@ -1,0 +1,167 @@
+// Bilah atas: tab aktif yang meluncur, dan timer fokus yang terlihat dari halaman mana pun.
+const KUNCI = 'tugasku-fokus'
+const TENANG = matchMedia('(prefers-reduced-motion: reduce)')
+const baca = () => JSON.parse(sessionStorage.getItem(KUNCI) || 'null')
+const simpan = (s) => sessionStorage.setItem(KUNCI, JSON.stringify(s))
+const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
+
+const MENU = '[data-testid="stTopNavLink"]'
+const GERAK = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }
+const LEKUK = 10
+
+// Tab aktif adalah lapisan di atas menu, berisi salinan tulisan berwarna gelap. Lapisan itu
+// dipotong di tepi kiri dan kanan tab, jadi warna tulisan berganti tepat saat tab melewatinya.
+// Semua gerakan hanya memakai transform supaya tetap halus walau halaman sedang dimuat.
+function pasangTab() {
+  const kepala = document.querySelector('[data-testid="stHeader"]')
+  if (!kepala) return () => {}
+  let tab = kepala.querySelector('.tk-tab-aktif')
+  if (!tab) {
+    tab = document.createElement('div')
+    tab.className = 'tk-tab-aktif'
+    tab.setAttribute('aria-hidden', 'true')
+    tab.innerHTML =
+      '<i class="kiri"></i><i class="kanan"></i><div class="klip-kiri"><div class="klip-kanan"><div class="tulisan"></div></div></div>'
+    kepala.append(tab)
+  }
+  const bagian = ['.kiri', '.kanan', '.klip-kiri', '.klip-kanan', '.tulisan'].map((q) => tab.querySelector(q))
+  const menu = () => [...kepala.querySelectorAll(MENU)]
+  const bulat = (x) => Math.round(x * devicePixelRatio) / devicePixelRatio
+  let batasTunggu = 0
+
+  function salinTulisan() {
+    const k = kepala.getBoundingClientRect()
+    const letak = menu().map((m) => {
+      const r = m.getBoundingClientRect()
+      return `left:${r.left - k.left}px;width:${r.width}px`
+    })
+    const tanda = letak.join() + getComputedStyle(document.documentElement).getPropertyValue('--terlambat')
+    const isi = bagian[4]
+    if (isi.dataset.tanda === tanda) return
+    isi.dataset.tanda = tanda
+    isi.replaceChildren(
+      ...menu().map((m, i) => {
+        const salinan = m.cloneNode(true)
+        for (const a of ['data-testid', 'href', 'data-aktif', 'aria-current']) salinan.removeAttribute(a)
+        salinan.classList.add('tk-label')
+        salinan.classList.toggle('awal', i === 0)
+        salinan.tabIndex = -1
+        salinan.style.cssText = letak[i]
+        return salinan
+      }),
+    )
+  }
+
+  // Letak tiap bagian jika tab membentang dari l sampai r.
+  function susun(l, r) {
+    const w = kepala.clientWidth
+    return [l - LEKUK, r, l, r - l - w, w - r].map((x) => `translateX(${x}px)`)
+  }
+
+  function ke(tujuan, luncur) {
+    if (!tujuan?.offsetWidth) return kepala.classList.remove('tk-siap')
+    menu().forEach((m) => m.toggleAttribute('data-aktif', m === tujuan))
+    salinTulisan()
+    const [t, k] = [tujuan.getBoundingClientRect(), kepala.getBoundingClientRect()]
+    const [l, r] = [bulat(t.left - k.left), bulat(t.right - k.left)]
+    const letak = `${l} ${r} ${kepala.clientWidth}`
+    if (tab.dataset.letak === letak && kepala.classList.contains('tk-siap')) return
+    const siap = kepala.classList.contains('tk-siap')
+    const awal = susun(bagian[0].getBoundingClientRect().left - k.left + LEKUK, bagian[1].getBoundingClientRect().left - k.left)
+    const akhir = susun(l, r)
+    tab.dataset.letak = letak
+    kepala.classList.add('tk-siap')
+    bagian.forEach((b, i) => {
+      b.getAnimations().forEach((a) => a.cancel())
+      b.style.transform = akhir[i]
+      if (siap && luncur && !TENANG.matches) b.animate([{ transform: awal[i] }, { transform: akhir[i] }], GERAK)
+    })
+  }
+
+  // Selama halaman tujuan belum terbuka, menu yang diklik yang dianggap aktif.
+  const samakan = (luncur) => {
+    const kini = menu().find((m) => m.hasAttribute('aria-current'))
+    const pilihan = menu().find((m) => m.hasAttribute('data-aktif'))
+    if (performance.now() < batasTunggu && pilihan && pilihan !== kini) return ke(pilihan, false)
+    batasTunggu = 0
+    ke(kini, luncur)
+  }
+  const klik = (e) => {
+    const tujuan = e.target.closest(MENU)
+    if (!tujuan || e.ctrlKey || e.metaKey || e.shiftKey) return
+    batasTunggu = performance.now() + 3000
+    ke(tujuan, true)
+  }
+  const ukur = () => samakan(false)
+  const pantau = new MutationObserver(() => samakan(true))
+  pantau.observe(kepala.querySelector('[data-testid="stToolbar"]'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] })
+  const ukuran = new ResizeObserver(ukur)
+  menu().forEach((m) => ukuran.observe(m))
+  kepala.addEventListener('click', klik)
+  addEventListener('resize', ukur)
+  samakan(false)
+  return () => {
+    pantau.disconnect()
+    ukuran.disconnect()
+    kepala.removeEventListener('click', klik)
+    removeEventListener('resize', ukur)
+  }
+}
+
+export default function ({ parentElement, setTriggerValue }) {
+  let wadah = parentElement.querySelector('.tk-penanda')
+  if (!wadah) {
+    wadah = document.createElement('div')
+    wadah.className = 'tk-penanda'
+    wadah.innerHTML = `
+      <button class="tk-putar"><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="jeda" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="main" d="M8.500 5v14l10.500-7z"/>
+      </svg></button><button class="tk-sisa"></button>`
+    wadah.hidden = true
+    parentElement.append(wadah)
+  }
+  const [putar, waktu] = wadah.querySelectorAll('button')
+
+  function gambar() {
+    const s = baca()
+    // Di halaman Fokus, timer besarnya yang bekerja.
+    wadah.hidden = !s || Boolean(document.querySelector('.tk-timer'))
+    if (wadah.hidden) return
+    const ms = sisa(s)
+    if (s.berakhir && ms === 0) {
+      sessionStorage.removeItem(KUNCI)
+      document.tkBunyi?.()
+      wadah.hidden = true
+      setTriggerValue('usai', { id: s.id, menit: s.menit })
+      return
+    }
+    const detik = Math.ceil(ms / 1000)
+    waktu.textContent = `${Math.floor(detik / 60)}:${String(detik % 60).padStart(2, '0')}`
+    waktu.title = s.nama
+    waktu.setAttribute('aria-label', `Buka halaman Fokus: ${s.nama}`)
+    putar.title = s.berakhir ? 'Jeda timer' : 'Lanjutkan timer'
+    putar.setAttribute('aria-label', putar.title)
+    wadah.classList.toggle('jalan', Boolean(s.berakhir))
+    wadah.style.setProperty('--maju', `${100 - ms / (s.menit * 600)}%`)
+  }
+
+  putar.onclick = () => {
+    const s = baca()
+    if (!s) return
+    simpan(s.berakhir ? { ...s, sisa: sisa(s), berakhir: null } : { ...s, berakhir: Date.now() + s.sisa })
+    gambar()
+  }
+  waktu.onclick = () => setTriggerValue('buka', true)
+
+  // Streamlit memanggil fungsi ini lagi setiap halaman dimuat ulang, jadi yang lama dilepas dulu.
+  document.tkLepasBilah?.()
+  const lepasTab = pasangTab()
+  const detak = setInterval(gambar, 250)
+  gambar()
+  const lepas = () => {
+    clearInterval(detak)
+    lepasTab()
+  }
+  document.tkLepasBilah = lepas
+  return lepas
+}

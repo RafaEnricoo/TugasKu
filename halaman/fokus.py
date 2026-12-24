@@ -11,17 +11,6 @@ semua = manajer.semua()
 aktif = [x for x in semua if not x.selesai]
 kini = hari_ini()
 
-
-def catat() -> None:
-    hasil = st.session_state["timer"].usai
-    if not hasil:
-        return
-    if manajer.catat_fokus(int(hasil["id"]), int(hasil["menit"]), kini):
-        t.pesan(f"{hasil['menit']} menit belajar dicatat.")
-    else:
-        t.pesan("Belum sampai satu menit, jadi tidak dicatat.")
-
-
 t.kepala("Fokus", "Pilih satu tugas, nyalakan timer, kerjakan sampai bunyi" if aktif else "")
 if not semua:
     t.kosong()
@@ -47,7 +36,11 @@ with kanan:
         on_click=t.aksi_status, args=(tugas.id, "Complete"),
     )  # fmt: skip
 with kiri:
-    t.komponen("fokus")(key="timer", data={"id": tugas.id, "nama": nama[tugas.id]}, on_usai_change=catat)
+    t.komponen("fokus")(
+        key="timer",
+        data={"id": tugas.id, "nama": nama[tugas.id]},
+        on_usai_change=lambda: t.catat_fokus("timer"),
+    )
     sesi = [s for s in manajer.sesi_fokus(kini - datetime.timedelta(days=6)) if s.tanggal <= kini]
     sesi_kini = [s for s in sesi if s.tanggal == kini]
     st.html(

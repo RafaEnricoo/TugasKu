@@ -10,6 +10,7 @@ let suara
 function siapkanSuara() {
   suara ??= new AudioContext()
   suara.resume()
+  document.tkBunyi = bunyikan // dipakai juga oleh penanda di bilah atas
 }
 function bunyikan() {
   if (!suara) return
@@ -46,7 +47,7 @@ export default function ({ data, parentElement, setTriggerValue }) {
   function catat(s, selesai) {
     const lama = Math.round((s.menit * 60000 - sisa(s)) / 60000)
     simpan(null)
-    if (selesai) bunyikan()
+    if (selesai) document.tkBunyi?.()
     setTriggerValue('usai', { id: s.id, menit: lama })
   }
 
