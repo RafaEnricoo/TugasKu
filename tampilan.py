@@ -20,6 +20,8 @@ from konfigurasi import (
     STATUS_AWAL,
     STATUS_SELESAI,
     ULANG,
+    WARNA_LAIN,
+    WARNA_MATKUL,
     hari_ini,
 )
 from manajer_tugas import ManajerTugas
@@ -32,10 +34,7 @@ BULAN = [
     "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ]  # fmt: skip
 
-# Warna pembatas binder. Mata kuliah kesembilan dan seterusnya memakai abu-abu.
-WARNA_MATKUL = ["#2F6FDE", "#D9480F", "#7A4FD0", "#0E8A7D", "#C2307A", "#8A6A00", "#4D7C0F", "#A33A3A"]
 MAKS_BLOK = 3  # blok per hari di deretan hari
-WARNA_LAIN = "#5E6E67"
 
 # Tulisan tombol untuk memindahkan tugas ke status berikutnya.
 LANJUT = {"In Progress": "Kerjakan", "Need Approval": "Ajukan"}
@@ -88,8 +87,7 @@ def teks_deadline(tugas: Tugas) -> tuple[str, str]:
 
 def warna_matkul() -> dict[str, str]:
     """Warna tetap untuk tiap mata kuliah, tidak berubah saat daftar disaring."""
-    daftar = ambil_manajer().daftar_matkul()
-    return {m: WARNA_MATKUL[i] if i < len(WARNA_MATKUL) else WARNA_LAIN for i, m in enumerate(daftar)}
+    return ambil_manajer().warna_matkul()
 
 
 # ---------- pesan ----------
@@ -176,6 +174,16 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
             placeholder="Pilih atau ketik nama baru",
             accept_new_options=True,
         )
+        warna_lama = warna_matkul().get(tugas.matkul) if tugas else None
+        with st.container(key="pilih-warna"):
+            warna = st.segmented_control(
+                "Warna mata kuliah",
+                ["", *WARNA_MATKUL],
+                default=warna_lama if warna_lama in WARNA_MATKUL else "",
+                format_func=lambda w: WARNA_MATKUL.get(w, "Otomatis"),
+                width="stretch",
+                required=True,
+            )
         deskripsi = st.text_input(
             "Tugas", value=tugas.deskripsi if tugas else "", placeholder="Contoh: Laporan jobsheet 6"
         )
@@ -230,6 +238,10 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
             else:
                 manajer.tambah(baru)
                 pesan("Tugas ditambahkan.")
+            # Warna berlaku untuk semua tugas di mata kuliah itu.
+            pindah_matkul = tugas and baru.matkul != tugas.matkul
+            if warna and not (pindah_matkul and warna == warna_lama):
+                manajer.atur_warna(baru.matkul, warna)
             sorot(baru.id)
             st.rerun()
 

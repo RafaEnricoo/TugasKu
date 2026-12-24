@@ -25,6 +25,18 @@ PRIORITAS = {
 }
 # Jarak pengulangan dalam minggu -> teks yang tampil di layar.
 ULANG = {0: "Tidak", 1: "Tiap minggu", 2: "Tiap 2 minggu"}
+# Warna mata kuliah. Setelah semuanya terpakai, mata kuliah berikutnya memakai abu-abu kecuali dipilih sendiri.
+WARNA_MATKUL = {
+    "#2F6FDE": "Biru",
+    "#D9480F": "Jingga",
+    "#7A4FD0": "Ungu",
+    "#0E8A7D": "Toska",
+    "#C2307A": "Merah muda",
+    "#8A6A00": "Cokelat",
+    "#4D7C0F": "Hijau",
+    "#A33A3A": "Merah bata",
+}
+WARNA_LAIN = "#5E6E67"
 STATUS_AWAL = "Pending"
 STATUS_SELESAI = "Complete"
 PRIORITAS_AWAL = "Medium"

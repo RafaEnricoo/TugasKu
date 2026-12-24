@@ -32,6 +32,14 @@ TABEL = [
         tanggal DATE NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS matkul (
+        pemilik TEXT NOT NULL,
+        nama TEXT NOT NULL,
+        warna TEXT NOT NULL,
+        PRIMARY KEY (pemilik, nama)
+    )
+    """,
 ]
 
 # Kolom yang ditambahkan belakangan. Database lama dilengkapi otomatis saat dibuka.

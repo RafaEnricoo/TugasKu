@@ -6,7 +6,7 @@ from collections import defaultdict
 import pandas as pd
 
 from database import Database
-from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI, hari_ini
+from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI, WARNA_LAIN, WARNA_MATKUL, hari_ini
 from model import Langkah, SesiFokus, Tugas
 
 KOLOM = [
@@ -172,6 +172,27 @@ class ManajerTugas:
             "SELECT matkul FROM tugas WHERE pemilik = ? GROUP BY matkul ORDER BY MIN(id)", (self._pemilik,)
         )
         return [b["matkul"] for b in baris]
+
+    def warna_matkul(self) -> dict[str, str]:
+        """Warna tiap mata kuliah. Sekali didapat, warnanya tersimpan dan tidak bergeser."""
+        baris = self._db.ambil("SELECT nama, warna FROM matkul WHERE pemilik = ?", (self._pemilik,))
+        tersimpan = {b["nama"]: b["warna"] for b in baris}
+        daftar = self.daftar_matkul()
+        for nama in daftar:
+            if nama not in tersimpan:
+                terpakai = {tersimpan[m] for m in daftar if m in tersimpan}
+                tersimpan[nama] = next((w for w in WARNA_MATKUL if w not in terpakai), WARNA_LAIN)
+                self.atur_warna(nama, tersimpan[nama])
+        return {m: tersimpan[m] for m in daftar}
+
+    def atur_warna(self, matkul: str, warna: str) -> None:
+        if warna not in WARNA_MATKUL and warna != WARNA_LAIN:
+            raise ValueError("Warna tidak dikenal.")
+        self._db.jalankan(
+            "INSERT INTO matkul (pemilik, nama, warna) VALUES (?, ?, ?) "
+            "ON CONFLICT (pemilik, nama) DO UPDATE SET warna = excluded.warna",
+            (self._pemilik, matkul, warna),
+        )
 
     def tabel(self) -> pd.DataFrame:
         """Semua tugas sebagai DataFrame untuk grafik dan unduhan CSV."""

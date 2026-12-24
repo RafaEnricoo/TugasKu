@@ -86,3 +86,16 @@ def test_data_tetap_ada_setelah_dibuka_lagi(tmp_path):
 def test_data_contoh_dan_tabel(manajer):
     assert isi_data_contoh(manajer, KINI) == len(CONTOH) == len(manajer.tabel())
     assert list(manajer.tabel().columns) == ["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Selesai pada", "Catatan", "Tautan"]
+
+
+def test_warna_matkul_tidak_bergeser(manajer):
+    pertama = manajer.tambah(buat(matkul="Fisika"))
+    manajer.tambah(buat(matkul="Kimia"))
+    awal = manajer.warna_matkul()
+    assert awal["Fisika"] != awal["Kimia"]
+    manajer.hapus(pertama.id)
+    assert manajer.warna_matkul() == {"Kimia": awal["Kimia"]}
+    manajer.atur_warna("Kimia", "#C2307A")
+    assert manajer.warna_matkul()["Kimia"] == "#C2307A"
+    with pytest.raises(ValueError):
+        manajer.atur_warna("Kimia", "red;}")
