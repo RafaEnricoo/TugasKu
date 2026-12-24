@@ -12,9 +12,11 @@ halaman = st.navigation(
         st.Page("halaman/hari_ini.py", title="Hari ini", icon=":material/today:", default=True),
         st.Page("halaman/papan.py", title="Papan tugas", icon=":material/view_kanban:"),
         st.Page("halaman/kalender.py", title="Kalender", icon=":material/calendar_month:"),
+        st.Page("halaman/fokus.py", title="Fokus", icon=":material/timer:"),
         st.Page("halaman/ringkasan.py", title="Ringkasan", icon=":material/monitoring:"),
     ],
     position="top",
 )
+tampilan.siapkan_animasi(halaman.title)
 tampilan.tampilkan_pesan()
 halaman.run()
