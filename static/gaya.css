@@ -218,26 +218,17 @@ body:has(.tk-salinan){user-select:none}
 .st-key-daftar-langkah label:has(input:checked) p{color:var(--redup);text-decoration:line-through}
 .tk-catatan{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#33453D}
 
-/* timer fokus: pensil menggaris di atas penggaris menit */
-.tk-timer{--sudut:calc(-34deg - max(0,var(--maju) - .75)*280deg);position:relative;overflow:clip;display:flex;flex-direction:column;background:var(--papan) radial-gradient(90% 130% at 50% 0,#1D5042 0,transparent 65%);border-radius:14px;padding:1.250rem 1.750rem 1.500rem;color:#BFD5CA;font-family:Onest,sans-serif}
+/* timer fokus: angkanya disapu stabilo seiring waktu, seperti pada logo */
+.tk-timer{position:relative;display:flex;flex-direction:column;background:var(--papan) radial-gradient(90% 130% at 50% 0,#1D5042 0,transparent 65%);border-radius:14px;padding:1.250rem 1.750rem 1.500rem;color:#BFD5CA;font-family:Onest,sans-serif}
 .tk-timer-atas{display:flex;justify-content:space-between;align-items:center}
 .tk-timer-matkul{background:var(--w);color:#fff;font-size:.875rem;font-weight:600;line-height:1.750rem;padding:0 .800rem;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:background-color .2s}
 .tk-timer .tk-timer-tugas{margin:.550rem 0 0;font:700 clamp(1.250rem,2.200vw,1.750rem)/1.250 Bricolage,sans-serif;letter-spacing:-.015em;color:var(--kapur);overflow-wrap:anywhere}
-.tk-timer-angka{display:flex;justify-content:center;font:700 clamp(5.250rem,15vw,12.500rem)/1 Bricolage,sans-serif;color:var(--kapur);letter-spacing:-.03em;margin:.250rem 0 0}
+.tk-timer-angka{position:relative;align-self:center;margin:1.250rem 0 .500rem;font:700 clamp(5.250rem,16vw,14rem)/1 Bricolage,sans-serif;letter-spacing:-.03em;color:var(--kapur)}
+.tk-timer-angka .angka{display:flex;padding:.090em .200em .130em}
+.tk-timer-angka .stabilo{position:absolute;inset:0;color:var(--tinta);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 132' preserveAspectRatio='none'%3E%3Cpath d='M6 10C60 6 230 5 292 2C298 2 297 10 296 18L298 45L296 75L298 100L296 118C297 125 294 126 288 126C200 126 70 128 8 130C2 130 3 122 4 112L2 85L4 55L2 30C3 16 2 10 6 10z' fill='%23F7C437'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;clip-path:polygon(0 0,calc(var(--maju)*102% + 1%) 0,calc(var(--maju)*102% - 1%) 100%,0 100%);transition:clip-path .3s linear}
 .tk-timer-angka span{width:.610em;text-align:center}.tk-timer-angka .titik{width:.300em;transform:translateY(-.060em)}
 .tk-timer-angka .ganti{animation:ganti .28s cubic-bezier(.2,.8,.3,1)}
 @keyframes ganti{from{transform:translateY(-.090em);opacity:.35}}
-.tk-rol{position:relative;height:86px;margin:1.750rem 10px 0}
-.tk-rol::before{content:"";position:absolute;inset:38px -10px 0;border-radius:6px;background:#0D2C23;box-shadow:inset 0 0 0 1px #2A5C4E}
-.tk-rol .gores{position:absolute;left:0;right:0;top:22px;height:16px;background:var(--kuning);border-radius:3px 0 0 2px;transform-origin:0 50%;transform:scaleX(var(--maju));transition:transform .3s linear}
-.tk-rol .pensil{position:absolute;inset:0;transform:translateX(calc(var(--maju)*100%));transition:transform .3s linear;pointer-events:none}
-.tk-rol .pensil svg{position:absolute;left:0;top:20px;width:132px;height:17.600px;transform-origin:0 50%;transform:rotate(var(--sudut));filter:drop-shadow(0 6px 5px rgba(4,18,13,.45))}
-.jalan .tk-rol .pensil svg{animation:menulis 1.100s ease-in-out infinite}
-@keyframes menulis{0%,100%{transform:translateY(3px) rotate(var(--sudut))}50%{transform:translateY(-4px) rotate(calc(var(--sudut) + 3deg))}}
-.tk-rol ol{position:absolute;inset:38px 0 0;margin:0;padding:0;list-style:none}
-.tk-rol li{position:absolute;top:0;margin:0;width:1px;height:9px;background:#5C8C7D}
-.tk-rol li.sedang{height:14px}.tk-rol li.besar{height:18px;background:#BFD5CA}
-.tk-rol li b{position:absolute;top:21px;left:50%;transform:translateX(-50%);font-size:.800rem;font-weight:600;color:#D5E5DC;line-height:1.300}
 .tk-timer-aksi{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.750rem;margin-top:1.250rem}
 .tk-timer-pilih{display:flex;border:1px solid #3E6F60;border-radius:9px;overflow:hidden}
 .tk-timer [hidden]{display:none}
@@ -250,7 +241,7 @@ body:has(.tk-salinan){user-select:none}
 .tk-timer .layar{display:grid;place-items:center;width:2.500rem;height:2.500rem;padding:0;border-color:transparent}
 .tk-timer .layar svg{width:20px;fill:none;stroke:#BFD5CA;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.3,1.600,.6,1)}.tk-timer .layar:hover svg{transform:scale(1.150)}
 .tk-timer:fullscreen{border-radius:0;padding:3vh 5vw 5vh}
-.tk-timer:fullscreen .tk-timer-angka{font-size:min(27vw,46vh);margin:auto 0}
+.tk-timer:fullscreen .tk-timer-angka{font-size:min(27vw,46vh);margin:auto}
 
 /* tiga kartu di bawah timer */
 [class*="st-key-fokus-"]{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:1.100rem 1.250rem 1.250rem}
@@ -292,8 +283,7 @@ body:has(.tk-salinan){user-select:none}
   .tk-legenda{display:flex}
 }
 @media (max-width:700px){
-  .tk-timer{padding:1rem 1rem 1.250rem}.tk-timer-angka{font-size:27vw;margin-top:1rem}
-  .tk-rol .pensil svg{width:78px;height:10.400px;top:25px}.tk-rol li:not(.besar,.sedang){display:none}
+  .tk-timer{padding:1rem 1rem 1.250rem}.tk-timer-angka{font-size:24vw;margin-top:1rem}
   .tk-timer-pilih{width:100%}.tk-timer-pilih button{flex:1;padding:0 .250rem;font-size:.875rem;height:3rem}.tk-timer .utama,.tk-timer .akhiri{flex:1 1 9rem;min-width:0;padding:0 .500rem}
   .tk-sisa{font-size:.950rem;min-width:3.600rem;padding-right:.600rem}
   [data-testid="stHeaderLogo"]{height:2.250rem}

@@ -26,12 +26,6 @@ function bunyikan() {
   })
 }
 
-const PENSIL = `<svg viewBox="0 0 150 20" aria-hidden="true">
-  <path d="M0 10 21 1.500v17z" fill="#EBCFA0"/><path d="M0 10 21 13v5.500z" fill="#D3B27D"/><path d="M0 10 7 7.200v5.600z" fill="#14231E"/>
-  <path d="M20 1.500q4 1.500 0 5.700h102V1.500z" fill="#FFD75E"/><path d="M20 7.200q4 2.800 0 5.600h102V7.200z" fill="#F7C437"/><path d="M20 12.800q4 3 0 5.700h102v-5.700z" fill="#D9A31C"/>
-  <path d="M122 1.500h13v17h-13z" fill="#C3CFC8"/><path d="M126 1.500v17M131 1.500v17" stroke="#8FA199" stroke-width="1.500"/>
-  <path d="M135 1.500h8a7 7 0 0 1 7 7v3a7 7 0 0 1-7 7h-8z" fill="#E58B7B"/><path d="M135 12.800h14.800a7 7 0 0 1-6.800 5.700h-8z" fill="#C96F60"/></svg>`
-
 const LAYAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'
 
 function kerangka() {
@@ -39,8 +33,7 @@ function kerangka() {
   return `
     <div class="tk-timer-atas"><span class="tk-timer-matkul"></span><button class="layar" title="Layar penuh" aria-label="Layar penuh">${LAYAR}</button></div>
     <p class="tk-timer-tugas"></p>
-    <div class="tk-timer-angka" role="timer"></div>
-    <div class="tk-rol" aria-hidden="true"><div class="gores"></div><div class="pensil">${PENSIL}</div><ol></ol></div>
+    <div class="tk-timer-angka" role="timer"><div class="angka"></div><div class="stabilo" aria-hidden="true"><div class="angka"></div></div></div>
     <div class="tk-timer-aksi">
       <div class="tk-timer-pilih" role="group" aria-label="Lama belajar">${pilihan}<button data-menit="${ISTIRAHAT}">Istirahat ${ISTIRAHAT}</button></div>
       <button class="akhiri"></button><button class="utama"></button>
@@ -66,31 +59,23 @@ export default function ({ data, parentElement, setTriggerValue }) {
     if (!s.istirahat) setTriggerValue('usai', { id: s.id, menit: lama })
   }
 
-  function gambarRol(m) {
-    if (wadah.dataset.rol === String(m)) return
-    wadah.dataset.rol = m
-    const langkah = m > 30 ? 10 : 5
-    cari('.tk-rol ol').innerHTML = Array.from({ length: m + 1 }, (_, i) => {
-      const besar = i % langkah === 0 || (m <= 5)
-      return `<li class="${besar ? 'besar' : i % 5 === 0 ? 'sedang' : ''}" style="left:${(100 * i) / m}%">${besar ? `<b>${i}</b>` : ''}</li>`
-    }).join('')
-  }
-
+  // Angka digambar dua kali: terang di papan, dan gelap di atas sapuan stabilo.
   function gambarAngka(teks, bergerak) {
-    // Hanya angka yang berubah yang diganti, supaya hanya angka itu yang bergerak.
-    const angka = cari('.tk-timer-angka')
-    if (angka.children.length !== teks.length) angka.innerHTML = [...teks].map(() => '<span></span>').join('')
-    ;[...teks].forEach((h, i) => {
-      const e = angka.children[i]
-      if (e.textContent === h) return
-      const pertama = e.textContent === ''
-      e.textContent = h
-      e.className = h === ':' ? 'titik' : ''
-      if (!pertama && bergerak) {
-        void e.offsetWidth
-        e.classList.add('ganti')
-      }
-    })
+    for (const angka of wadah.querySelectorAll('.angka')) {
+      // Hanya angka yang berubah yang diganti, supaya hanya angka itu yang bergerak.
+      if (angka.children.length !== teks.length) angka.innerHTML = [...teks].map(() => '<span></span>').join('')
+      ;[...teks].forEach((h, i) => {
+        const e = angka.children[i]
+        if (e.textContent === h) return
+        const pertama = e.textContent === ''
+        e.textContent = h
+        e.className = h === ':' ? 'titik' : ''
+        if (!pertama && bergerak) {
+          void e.offsetWidth
+          e.classList.add('ganti')
+        }
+      })
+    }
   }
 
   function gambar() {
@@ -105,7 +90,6 @@ export default function ({ data, parentElement, setTriggerValue }) {
     const jalan = Boolean(s?.berakhir)
     const istirahat = s ? s.istirahat : menit === ISTIRAHAT
     gambarAngka(`${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`, jalan)
-    gambarRol(total)
     wadah.style.setProperty('--maju', 1 - ms / (total * 60000))
     wadah.style.setProperty('--w', istirahat ? '#2A5C4E' : (s || data).warna)
     cari('.tk-timer-matkul').textContent = istirahat ? 'Istirahat' : (s || data).matkul
