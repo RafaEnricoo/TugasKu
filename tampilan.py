@@ -40,7 +40,6 @@ LANJUT = {"In Progress": "Kerjakan", "Need Approval": "Ajukan"}
 
 
 def pasang_gaya() -> None:
-    st.logo(str(DIREKTORI / "static" / "logo-terang.svg"), size="large")
     st.html(DIREKTORI / "static" / "gaya.css")
 
 
@@ -114,6 +113,9 @@ def siapkan_animasi(halaman: str) -> None:
     """
     st.session_state.masuk = st.session_state.get("halaman") != halaman
     st.session_state.halaman = halaman
+    # Browser memuat ulang logo di tiap pindah halaman, jadi versi yang bergerak hanya dipakai di Hari ini.
+    logo = "logo-gerak.svg" if halaman == "Hari ini" else "logo-terang.svg"
+    st.logo(DIREKTORI / "static" / logo, size="large")
     st.session_state.sorot = st.session_state.pop("sorot_berikutnya", None)
     if st.session_state.masuk:
         st.html(DIREKTORI / "static" / "masuk.css")
