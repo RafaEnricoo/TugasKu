@@ -173,21 +173,23 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
             daftar,
             index=daftar.index(tugas.matkul) if tugas else None,
             placeholder="Pilih atau ketik nama baru",
+            key="isi-matkul",
             accept_new_options=True,
         )
         warna_lama = warna_matkul().get(tugas.matkul) if tugas else None
         with st.container(key="pilih-warna"):
-            warna = st.segmented_control(
-                "Warna mata kuliah",
-                ["", *WARNA_MATKUL, "sendiri"],
-                default=warna_lama if warna_lama in WARNA_MATKUL else "sendiri" if warna_lama else "",
-                format_func=lambda w: WARNA_MATKUL.get(w, "Sendiri" if w else "Otomatis"),
-                width="stretch",
-                required=True,
-            )
-            # Baris ini hanya terlihat saat "Sendiri" dipilih (lihat gaya.css).
-            with st.container(key="warna-sendiri"):
-                bebas = st.color_picker("Klik kotak untuk ganti", value=warna_lama or "#2563EB")
+            warna = komponen("pilih-warna")(
+                key=f"warna-{tugas.id if tugas else 'baru'}",
+                data={
+                    "palet": WARNA_MATKUL,
+                    "terpakai": warna_matkul(),
+                    "berikut": manajer.warna_berikut(tugas.matkul if tugas else None),
+                    "matkul": tugas.matkul if tugas else "",
+                    "awal": warna_lama or "",
+                },
+                default={"warna": warna_lama or ""},
+                on_warna_change=lambda: None,
+            ).warna
         deskripsi = st.text_input(
             "Tugas", value=tugas.deskripsi if tugas else "", placeholder="Contoh: Laporan jobsheet 6"
         )
@@ -244,7 +246,6 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
                 pesan("Tugas ditambahkan.")
             # Warna berlaku untuk semua tugas di mata kuliah itu.
             pindah_matkul = tugas and baru.matkul != tugas.matkul
-            warna = bebas.upper() if warna == "sendiri" else warna
             if not warna and tugas and not pindah_matkul:
                 manajer.lepas_warna(baru.matkul)
             elif warna and not (pindah_matkul and warna == warna_lama):

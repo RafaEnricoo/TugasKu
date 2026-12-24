@@ -181,10 +181,17 @@ class ManajerTugas:
         daftar = self.daftar_matkul()
         for nama in daftar:
             if nama not in tersimpan:
-                terpakai = {tersimpan[m] for m in daftar if m in tersimpan}
-                tersimpan[nama] = next((w for w in WARNA_MATKUL if w not in terpakai), WARNA_LAIN)
+                tersimpan[nama] = self._warna_bebas({tersimpan[m] for m in daftar if m in tersimpan})
                 self.atur_warna(nama, tersimpan[nama])
         return {m: tersimpan[m] for m in daftar}
+
+    @staticmethod
+    def _warna_bebas(terpakai: set[str]) -> str:
+        return next((w for w in WARNA_MATKUL if w not in terpakai), WARNA_LAIN)
+
+    def warna_berikut(self, kecuali: str | None = None) -> str:
+        """Warna yang akan didapat mata kuliah baru, atau `kecuali` jika warnanya dilepas."""
+        return self._warna_bebas({w for m, w in self.warna_matkul().items() if m != kecuali})
 
     def atur_warna(self, matkul: str, warna: str) -> None:
         if not sah(warna):
