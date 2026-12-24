@@ -1,4 +1,4 @@
-// Pemilih warna mata kuliah: kotak warna, pita untuk warna bebas, dan contoh label yang ikut berubah.
+// Pemilih warna mata kuliah: kotak warna, bidang untuk warna bebas, dan contoh label yang ikut berubah.
 // Nilainya dikirim bersama form. Kosong berarti otomatis.
 
 const terang = (hex) => {
@@ -9,33 +9,40 @@ const terang = (hex) => {
 }
 const kontrasPutih = (hex) => 1.05 / (terang(hex) + 0.05)
 
-function hslKeHex(h, s, l) {
-  const f = (n) => {
+const keHex = (rgb) => `#${rgb.map((k) => Math.round(k).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+const keRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+// Bidang warna: x adalah jenis warna, y dari muda ke gelap. Lajur paling kanan abu-abu.
+// Campuran putih dan hitamnya sama dengan gradien .bidang di gaya.css.
+const BATAS_ABU = 0.94
+function dasar(x) {
+  if (x > BATAS_ABU) return [128, 128, 128]
+  const h = (x / BATAS_ABU) * 360
+  return [0, 8, 4].map((n) => {
     const k = (n + h / 30) % 12
-    const w = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))
-    return Math.round(w * 255).toString(16).padStart(2, '0')
+    return 255 * (0.53 - 0.4 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))
+  })
+}
+function warnaDi(x, y) {
+  const ke = y < 0.5 ? 255 : 0
+  const kadar = y < 0.5 ? (1 - 2 * y) * 0.85 : (2 * y - 1) * 0.8
+  return keHex(dasar(x).map((k) => k + (ke - k) * kadar))
+}
+function letak(hex) {
+  const tuju = keRgb(hex)
+  let hasil = [0, 0.5]
+  let jarak = Infinity
+  for (let i = 0; i <= 100; i++) {
+    for (let j = 0; j <= 40; j++) {
+      const d = keRgb(warnaDi(i / 100, j / 40)).reduce((n, k, c) => n + (k - tuju[c]) ** 2, 0)
+      if (d < jarak) [jarak, hasil] = [d, [i / 100, j / 40]]
+    }
   }
-  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
+  return hasil
 }
-
-// Warna paling cerah di rona itu yang masih cocok dengan tulisan putih.
-function dariRona(rona) {
-  let l = 0.62
-  let hex = hslKeHex(rona, 0.85, l)
-  while (kontrasPutih(hex) < 4.5) hex = hslKeHex(rona, 0.85, (l -= 0.005))
-  return hex
-}
-
-function ronaDari(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-  const maks = Math.max(r, g, b)
-  const beda = maks - Math.min(r, g, b)
-  if (!beda) return 0
-  const h = maks === r ? ((g - b) / beda) % 6 : maks === g ? (b - r) / beda + 2 : (r - g) / beda + 4
-  return Math.round((h * 60 + 360) % 360)
-}
-
-const PITA = Array.from({ length: 37 }, (_, i) => dariRona(i * 10 % 360)).join(',')
+const RONA = Array.from({ length: 25 }, (_, i) => `${keHex(dasar((i / 24) * BATAS_ABU))} ${((i / 24) * BATAS_ABU * 100).toFixed(2)}%`)
+RONA.push(`#808080 ${BATAS_ABU * 100}%`, '#808080 100%')
+const jepit = (n) => Math.min(1, Math.max(0, n))
 
 export default function ({ data, parentElement, setStateValue }) {
   let akar = parentElement.querySelector('.tk-warna')
@@ -43,10 +50,10 @@ export default function ({ data, parentElement, setStateValue }) {
     akar = document.createElement('div')
     akar.className = 'tk-warna'
     akar.innerHTML = `
-      <div class="atas"><span id="tk-warna-label">Warna mata kuliah</span><b class="contoh"></b></div>
+      <div class="atas"><span id="tk-warna-label">Warna</span><b class="contoh"></b>
+        <button type="button" class="otomatis">Otomatis</button></div>
       <div class="kotak" role="group" aria-labelledby="tk-warna-label"></div>
-      <div class="bawah"><input type="range" min="0" max="359" aria-label="Geser untuk warna lain">
-        <button type="button" class="otomatis">Otomatis</button></div>`
+      <div class="bidang" role="slider" tabindex="0" aria-label="Warna lain, geser dengan tombol panah"><i></i></div>`
     for (const [hex, nama] of Object.entries(data.palet)) {
       const b = document.createElement('button')
       b.type = 'button'
@@ -56,13 +63,13 @@ export default function ({ data, parentElement, setStateValue }) {
       b.style.setProperty('--w', hex)
       akar.querySelector('.kotak').append(b)
     }
-    akar.style.setProperty('--pita', PITA)
+    akar.style.setProperty('--rona', RONA.join(','))
     akar.pilihan = data.awal
     akar.disentuh = false
     parentElement.append(akar)
   }
   const cari = (s) => akar.querySelector(s)
-  const pita = cari('input')
+  const bidang = cari('.bidang')
   const isian = document.querySelector('.st-key-isi-matkul')
 
   // Mata kuliah yang sudah punya warna tetap memakai warnanya, yang baru mendapat warna bebas berikutnya.
@@ -75,11 +82,15 @@ export default function ({ data, parentElement, setStateValue }) {
     const pilihan = pindah ? '' : akar.pilihan
     const warna = pilihan || otomatis(matkul)
     akar.style.setProperty('--w', warna)
+    akar.style.setProperty('--t', kontrasPutih(warna) >= 3 ? '#fff' : '#14231E')
     cari('.contoh').textContent = matkul || 'Mata kuliah'
     akar.querySelectorAll('[data-warna]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.warna === pilihan))
     cari('.otomatis').setAttribute('aria-pressed', !pilihan)
-    pita.classList.toggle('dipakai', Boolean(pilihan) && !(pilihan in data.palet))
-    if (document.activeElement !== pita || !akar.menggeser) pita.value = ronaDari(warna)
+    bidang.classList.toggle('dipakai', Boolean(pilihan) && !(pilihan in data.palet))
+    bidang.setAttribute('aria-valuetext', warna)
+    if (akar.letakUntuk !== warna) [akar.letak, akar.letakUntuk] = [letak(warna), warna]
+    bidang.style.setProperty('--x', akar.letak[0])
+    bidang.style.setProperty('--y', akar.letak[1])
   }
 
   function pilih(warna) {
@@ -94,13 +105,29 @@ export default function ({ data, parentElement, setStateValue }) {
     pilih(b.dataset.warna || '')
     setStateValue('warna', akar.pilihan)
   }
-  pita.oninput = () => {
-    akar.menggeser = true
-    pilih(dariRona(Number(pita.value)))
+  const kirim = () => setStateValue('warna', akar.pilihan)
+  function pindah(x, y) {
+    const warna = warnaDi(x, y)
+    akar.letak = [x, y]
+    akar.letakUntuk = warna
+    pilih(warna)
   }
-  pita.onchange = () => {
-    akar.menggeser = false
-    setStateValue('warna', akar.pilihan)
+  const ikuti = (e) => {
+    const r = bidang.getBoundingClientRect()
+    pindah(jepit((e.clientX - r.left) / r.width), jepit((e.clientY - r.top) / r.height))
+  }
+  bidang.onpointerdown = (e) => {
+    bidang.setPointerCapture(e.pointerId)
+    ikuti(e)
+  }
+  bidang.onpointermove = (e) => bidang.hasPointerCapture(e.pointerId) && ikuti(e)
+  bidang.onlostpointercapture = kirim
+  bidang.onkeydown = (e) => {
+    const arah = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key]
+    if (!arah) return
+    e.preventDefault()
+    pindah(jepit(akar.letak[0] + arah[0]), jepit(akar.letak[1] + arah[1]))
+    kirim()
   }
 
   const pengamat = new MutationObserver(gambar)
