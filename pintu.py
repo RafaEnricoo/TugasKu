@@ -3,6 +3,7 @@
 import streamlit as st
 
 import akun
+import tampilan
 
 # Demo di sisi kanan. Gerakannya ada di gaya.css, bagian "halaman masuk".
 PERAGA = """
@@ -25,7 +26,7 @@ def tampilkan() -> None:
     with st.container(key="pintu"):
         with st.container(key="pintu-masuk"):
             st.html(
-                '<img src="app/static/logo-masuk.svg" alt="TugasKu" width="201" height="62">'
+                '<img src="app/static/logo-terang.svg" alt="TugasKu" width="201" height="62">'
                 "<h1>Ketik tugasnya,<br>langsung masuk papan.</h1>"
                 "<p>Catat tugas kuliah dalam satu kalimat, lihat yang paling dekat deadline-nya, lalu kerjakan sampai selesai.</p>"
             )
@@ -41,3 +42,4 @@ def tampilkan() -> None:
             st.html("<small>Mode coba berisi tugas contoh dan hilang setelah halaman dimuat ulang.</small>")
         with st.container(key="pintu-peraga"):
             st.html(PERAGA)
+    tampilan.komponen("pembuka")(key="pembuka")
