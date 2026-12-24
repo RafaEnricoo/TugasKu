@@ -88,6 +88,10 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 [class*="st-key-grafik-"] h2{font-size:1.200rem;padding:0;margin:0}
 [class*="st-key-grafik-"] p{color:var(--redup);font-size:.900rem;margin:.200rem 0 0}
 
+@media (max-width:1460px){
+  .stMain [class*="st-key-kartu-"] .stButton button{padding-left:.450rem;padding-right:.500rem}
+  .stMain [class*="st-key-edit-"] button,.stMain [class*="st-key-hapus-"] button{padding-left:.300rem!important;padding-right:.300rem!important}
+}
 @media (max-width:1320px){
   .tk-garis em{display:none}
   .st-key-papan [data-testid="stColumn"]{min-width:calc(50% - 1rem)}
