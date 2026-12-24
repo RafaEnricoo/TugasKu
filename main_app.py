@@ -19,4 +19,5 @@ halaman = st.navigation(menu, position="top")
 tampilan.siapkan_animasi(halaman.title)
 tampilan.bilah_atas(menu, halaman)
 tampilan.tampilkan_pesan()
-halaman.run()
+with st.container(key=f"hal-{halaman.title.lower().replace(' ', '-')}"):
+    halaman.run()

@@ -53,6 +53,11 @@ t.kepala(f"{t.BULAN[awal.month - 1]} {awal.year}", f"{len(bulan_ini)} deadline b
 warna = t.warna_matkul()
 
 
+# Urutan muncul menurut tanggal, untuk animasi masuk.
+tampil = list(calendar.Calendar().itermonthdates(awal.year, awal.month))
+urutan = {x.id: n for n, x in enumerate(x for x in semua if tampil[0] <= x.deadline <= tampil[-1])}
+
+
 def sel(tanggal: datetime.date) -> str:
     isi = [x for x in semua if x.deadline == tanggal]
     kelas = ["luar"] if tanggal.month != awal.month else []
@@ -60,7 +65,7 @@ def sel(tanggal: datetime.date) -> str:
     kelas += [] if isi else ["hampa"]
     tugas = "".join(
         f'<li class="{"usai" if x.selesai else "lewat" if x.terlambat(kini) else ""}" '
-        f'style="--w:{warna[x.matkul]}" title="{escape(x.matkul)}: {escape(x.deskripsi)}">'
+        f'style="--w:{warna[x.matkul]};--n:{urutan[x.id]}" title="{escape(x.matkul)}: {escape(x.deskripsi)}">'
         f"<b>{escape(x.matkul)}</b>{escape(x.deskripsi)}</li>"
         for x in isi
     )
@@ -71,6 +76,6 @@ def sel(tanggal: datetime.date) -> str:
 
 
 hari = "".join(f"<b>{h}</b>" for h in t.HARI)
-isi = "".join(sel(x) for x in calendar.Calendar().itermonthdates(awal.year, awal.month))
+isi = "".join(sel(x) for x in tampil)
 arah = st.session_state.pop("arah", "")
 st.html(f'<div class="tk-kal {arah}"><div class="tk-hari">{hari}</div><div class="tk-bulan">{isi}</div></div>')

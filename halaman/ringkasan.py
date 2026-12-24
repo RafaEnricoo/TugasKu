@@ -26,18 +26,12 @@ sepekan = sum(not x.selesai and 0 <= x.sisa_hari(kini) <= 7 for x in semua)
 sesi = [s for s in manajer.sesi_fokus(kini - datetime.timedelta(days=6)) if s.tanggal <= kini]
 
 
-def angka(nilai: int, teks: str, satuan: str = "", kelas: str = "") -> str:
-    """Angka besar yang menghitung naik saat halaman dibuka."""
-    hitung = f'<i class="tk-hitung" style="--ke:{nilai}" aria-hidden="true"></i>' if st.session_state.masuk else nilai
-    return f'<div class="{kelas}"><b aria-label="{nilai}{satuan}">{hitung}{satuan}</b>{teks}</div>'
-
-
 st.html(
     '<div class="tk-angka">'
-    + angka(round(100 * selesai / len(semua)), f"{selesai} dari {len(semua)} tugas selesai", "%")
-    + angka(sepekan, "deadline 7 hari ke depan")
-    + angka(terlambat, "tugas terlambat", kelas="lewat" if terlambat else "")
-    + angka(sum(s.menit for s in sesi), "menit belajar 7 hari terakhir")
+    + t.angka(round(100 * selesai / len(semua)), f"{selesai} dari {len(semua)} tugas selesai", "%")
+    + t.angka(sepekan, "deadline 7 hari ke depan")
+    + t.angka(terlambat, "tugas terlambat", kelas="lewat" if terlambat else "")
+    + t.angka(sum(s.menit for s in sesi), "menit belajar 7 hari terakhir")
     + "</div>"
 )
 

@@ -21,10 +21,11 @@ if not selesai:
 tercatat = [x for x in selesai if x.selesai_pada]
 tepat = sum(x.selisih_selesai <= 0 for x in tercatat)
 senin = kini - datetime.timedelta(days=kini.weekday())
-angka = [(len(selesai), "tugas selesai"), (sum(x.selesai_pada >= senin for x in tercatat), "selesai minggu ini")]
+angka = t.angka(len(selesai), "tugas selesai")
+angka += t.angka(sum(x.selesai_pada >= senin for x in tercatat), "selesai minggu ini")
 if tercatat:
-    angka.append((f"{round(100 * tepat / len(tercatat))}%", "tepat waktu"))
-st.html('<div class="tk-angka">' + "".join(f"<div><b>{n}</b>{teks}</div>" for n, teks in angka) + "</div>")
+    angka += t.angka(round(100 * tepat / len(tercatat)), "tepat waktu", "%")
+st.html(f'<div class="tk-angka">{angka}</div>')
 
 warna = t.warna_matkul()
 cari, matkul = st.columns([2, 1], gap="medium")

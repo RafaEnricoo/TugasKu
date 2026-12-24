@@ -257,11 +257,10 @@ body:has(.tk-salinan){user-select:none}
 .stHtml .tk-pekan{list-style:none;margin:.900rem 0 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:.500rem;height:11rem}
 .tk-pekan li{margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;font-size:.800rem;color:var(--redup)}
 .tk-pekan b{font-weight:600;color:var(--tinta);margin-bottom:.200rem}
-.tk-pekan i{width:100%;max-width:34px;flex-shrink:1;min-height:2px;background:#9DBBAE;border-radius:4px 4px 0 0;transform-origin:50% 100%;animation:tumbuh .5s cubic-bezier(.2,.8,.3,1)}
+.tk-pekan i{width:100%;max-width:34px;flex-shrink:1;min-height:2px;background:#9DBBAE;border-radius:4px 4px 0 0}
 .tk-pekan .kini i{background:var(--hijau)}
 .tk-pekan span{border-top:1px solid #A9BDB2;width:100%;text-align:center;padding-top:.300rem;margin-top:0}
 .tk-pekan .kini span{color:var(--tinta);font-weight:650}
-@keyframes tumbuh{from{transform:scaleY(0)}}
 
 /* menu pilihan, kalender tanggal, dan jendela formulir */
 [data-testid="stSelectboxVirtualDropdown"],[data-testid="stMultiSelectDropdown"],[data-testid="stDateInputCalendar"],[data-testid="stDateInputPopover"]{background:#fff!important;border-color:var(--garis)!important;border-radius:10px!important;box-shadow:0 18px 40px -16px rgba(8,30,23,.45)!important;animation:menu-buka .24s cubic-bezier(.2,.8,.3,1)}

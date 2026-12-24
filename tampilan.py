@@ -115,6 +115,8 @@ def siapkan_animasi(halaman: str) -> None:
     st.session_state.masuk = st.session_state.get("halaman") != halaman
     st.session_state.halaman = halaman
     st.session_state.sorot = st.session_state.pop("sorot_berikutnya", None)
+    if st.session_state.masuk:
+        st.html(DIREKTORI / "static" / "masuk.css")
 
 
 def sorot(id_tugas: int) -> None:
@@ -349,6 +351,12 @@ def geser_kartu() -> None:
             aksi_status(int(hasil["id"]), hasil["status"])
 
     komponen("geser")(key="geser-kartu", data={"status": list(STATUS)}, height=1, on_pindah_change=pindah)
+
+
+def angka(nilai: int, teks: str, satuan: str = "", kelas: str = "") -> str:
+    """Angka besar yang menghitung naik saat halaman dibuka."""
+    hitung = f'<i class="tk-hitung" style="--ke:{nilai}" aria-hidden="true"></i>' if st.session_state.masuk else nilai
+    return f'<div class="{kelas}"><b aria-label="{nilai}{satuan}">{hitung}{satuan}</b>{teks}</div>'
 
 
 def kosong() -> None:

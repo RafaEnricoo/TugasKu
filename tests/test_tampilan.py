@@ -78,4 +78,5 @@ def test_tulis_cepat_dari_halaman(aplikasi):
 
 def test_gaya_tidak_dibuang_streamlit():
     """st.html membuang seluruh <style> jika isinya memuat tanda kurang dari."""
-    assert "<" not in (AKAR / "static" / "gaya.css").read_text(encoding="utf-8")
+    for berkas in ("gaya.css", "masuk.css"):
+        assert "<" not in (AKAR / "static" / berkas).read_text(encoding="utf-8")

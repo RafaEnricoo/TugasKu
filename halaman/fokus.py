@@ -59,9 +59,9 @@ def daftar_sesi() -> str:
     if not sesi_kini:
         return '<p class="tk-hampa">Belum ada sesi. Sesi pertamamu akan muncul di sini.</p>'
     baris = "".join(
-        f'<li style="--w:{warna.get(s.matkul, t.WARNA_LAIN)}"><span><b>{escape(s.matkul)}</b>'
+        f'<li style="--w:{warna.get(s.matkul, t.WARNA_LAIN)};--n:{n}"><span><b>{escape(s.matkul)}</b>'
         f"{escape(deskripsi.get(s.id_tugas, 'Tugas sudah dihapus'))}</span><em>{s.menit} menit</em></li>"
-        for s in reversed(sesi_kini)
+        for n, s in enumerate(reversed(sesi_kini))
     )
     return f'<ul class="tk-sesi">{baris}</ul>'
 
@@ -70,9 +70,9 @@ def grafik_pekan() -> str:
     menit = [sum(s.menit for s in sesi if s.tanggal == d) for d in hari]
     puncak = max(*menit, 1)
     batang = "".join(
-        f'<li class="{"kini" if d == kini else ""}"><b>{m or ""}</b><i style="height:{100 * m / puncak:.0f}%"></i>'
+        f'<li class="{"kini" if d == kini else ""}" style="--n:{n}"><b>{m or ""}</b><i style="height:{100 * m / puncak:.0f}%"></i>'
         f"<span>{t.HARI[d.weekday()][:3]}</span></li>"
-        for d, m in zip(hari, menit)
+        for n, (d, m) in enumerate(zip(hari, menit))
     )
     return f'<ol class="tk-pekan" aria-label="Menit belajar tujuh hari terakhir">{batang}</ol>'
 

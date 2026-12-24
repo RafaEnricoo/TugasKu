@@ -1,0 +1,51 @@
+/* Animasi masuk. Berkas ini hanya dipasang pada pemuatan pertama sebuah halaman (lihat tampilan.siapkan_animasi),
+   jadi tidak terulang saat tugas dicentang, dicari, atau dipindah.
+   --k: urutan kolom, --m: urutan isi di dalam kolom, --n: urutan yang ditulis dari Python. */
+@keyframes masuk-naik{from{opacity:0;translate:0 18px}}
+@keyframes masuk-kartu{from{opacity:0;translate:0 30px;rotate:-1.200deg}}
+@keyframes masuk-kanan{from{opacity:0;translate:-26px 0}}
+@keyframes masuk-garis{from{background-size:0 2px}to{background-size:100% 2px}}
+@keyframes masuk-tegak{from{scale:1 0}}
+@keyframes masuk-datar{from{scale:0 1}}
+@keyframes masuk-letup{0%{opacity:0;scale:.8}70%{scale:1.030}}
+@keyframes masuk-angka{from{opacity:0;translate:0 .350em}}
+@keyframes masuk-pudar{from{opacity:0}}
+
+[data-testid="stColumn"]:nth-child(1){--k:0}[data-testid="stColumn"]:nth-child(2){--k:1}[data-testid="stColumn"]:nth-child(3){--k:2}[data-testid="stColumn"]:nth-child(4){--k:3}
+[data-testid="stLayoutWrapper"]:nth-child(1){--m:0}[data-testid="stLayoutWrapper"]:nth-child(2){--m:1}[data-testid="stLayoutWrapper"]:nth-child(3){--m:2}[data-testid="stLayoutWrapper"]:nth-child(4){--m:3}[data-testid="stLayoutWrapper"]:nth-child(5){--m:4}[data-testid="stLayoutWrapper"]:nth-child(n+6){--m:5}
+
+/* semua halaman: judul dan angka besar */
+[class*="st-key-hal-"] .st-key-kepala .stHtml h1{animation:masuk-kanan .45s cubic-bezier(.2,.8,.3,1) backwards}
+[class*="st-key-hal-"] .st-key-kepala .stHtml p{animation:masuk-pudar .5s ease-out .15s backwards}
+.tk-angka div{animation:masuk-naik .45s cubic-bezier(.2,.8,.3,1) backwards}
+.tk-angka div:nth-child(2){animation-delay:70ms}.tk-angka div:nth-child(3){animation-delay:140ms}.tk-angka div:nth-child(4){animation-delay:210ms}
+
+/* Hari ini dan Papan tugas: garis kolom ditarik, lalu kartunya dibagikan */
+.st-key-hal-hari-ini .st-key-papan-tulis h1{animation:masuk-kanan .5s cubic-bezier(.2,.8,.3,1) backwards}
+[class*="st-key-hal-"] .tk-kolom{border-bottom-color:transparent;background:linear-gradient(var(--tinta),var(--tinta)) 0 100%/100% 2px no-repeat border-box;animation:masuk-garis .5s cubic-bezier(.3,.7,.2,1) calc(var(--k,0)*80ms) backwards}
+.st-key-hal-hari-ini [class*="st-key-kartu-"],.st-key-hal-papan-tugas [class*="st-key-kartu-"]{animation:masuk-kartu .5s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*80ms + var(--m,0)*70ms + 100ms) backwards}
+
+/* Kalender: tugas muncul urut tanggal */
+.st-key-hal-kalender .tk-kal{animation:masuk-pudar .35s ease-out backwards}
+.st-key-hal-kalender .tk-bulan li{animation:masuk-letup .36s cubic-bezier(.2,.8,.3,1) calc(var(--n)*45ms + 150ms) backwards}
+
+/* Fokus: angka naik satu per satu, tombol − dan + membuka ke samping, batang tumbuh */
+.st-key-hal-fokus .tk-timer-angka .angka span{animation:masuk-angka .55s cubic-bezier(.2,.8,.3,1) backwards}
+.st-key-hal-fokus .angka span:nth-child(2){animation-delay:60ms}.st-key-hal-fokus .angka span:nth-child(3){animation-delay:120ms}.st-key-hal-fokus .angka span:nth-child(4){animation-delay:180ms}.st-key-hal-fokus .angka span:nth-child(5){animation-delay:240ms}
+.st-key-hal-fokus .ubah{animation:masuk-letup .4s cubic-bezier(.2,.8,.3,1) .35s backwards}
+.st-key-hal-fokus [class*="st-key-fokus-"]{animation:masuk-naik .5s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*90ms + 150ms) backwards}
+.st-key-hal-fokus .tk-pekan i{animation:masuk-tegak .6s cubic-bezier(.2,.8,.3,1) calc(var(--n)*60ms + 400ms) backwards;transform-origin:50% 100%}
+.st-key-hal-fokus .tk-pekan b{animation:masuk-pudar .3s ease-out calc(var(--n)*60ms + 750ms) backwards}
+.st-key-hal-fokus .tk-sesi li{animation:masuk-kanan .4s cubic-bezier(.2,.8,.3,1) calc(var(--n)*70ms + 350ms) backwards}
+.st-key-hal-fokus .tk-bar i{animation:masuk-datar .7s cubic-bezier(.2,.8,.3,1) .35s backwards;transform-origin:0 50%}
+
+/* Riwayat: baris masuk dari kiri, urut dari yang terbaru */
+.st-key-hal-riwayat [class*="st-key-riwayat-"]{animation:masuk-kanan .45s cubic-bezier(.2,.8,.3,1) calc(var(--m,0)*70ms + 150ms) backwards}
+
+/* Ringkasan: batang grafik tumbuh dari sumbunya */
+.st-key-hal-ringkasan [class*="st-key-grafik-"]{animation:masuk-naik .45s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*90ms + 80ms) backwards}
+.st-key-hal-ringkasan .mark-rect path{transform-box:fill-box;transform-origin:50% 100%;animation:masuk-tegak .65s cubic-bezier(.2,.8,.3,1) calc(var(--b,0)*70ms + 150ms) backwards}
+.st-key-hal-ringkasan .st-key-grafik-matkul .mark-rect path{transform-origin:0 50%;animation-name:masuk-datar}
+.mark-rect path:nth-child(2){--b:1}.mark-rect path:nth-child(3){--b:2}.mark-rect path:nth-child(4){--b:3}.mark-rect path:nth-child(5){--b:4}.mark-rect path:nth-child(6){--b:5}.mark-rect path:nth-child(7){--b:6}.mark-rect path:nth-child(8){--b:7}.mark-rect path:nth-child(n+9){--b:8}
+.st-key-hal-ringkasan tbody tr{animation:masuk-kanan .4s cubic-bezier(.2,.8,.3,1) calc(var(--b,0)*70ms + 300ms) backwards}
+tbody tr:nth-child(2){--b:1}tbody tr:nth-child(3){--b:2}tbody tr:nth-child(4){--b:3}
