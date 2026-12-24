@@ -1,0 +1,30 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#12604A"
+backgroundColor = "#EDF2EE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#14231E"
+borderColor = "#CFDAD3"
+font = "Onest, sans-serif"
+headingFont = "Bricolage, sans-serif"
+baseRadius = "8px"
+buttonRadius = "8px"
+
+[[theme.fontFaces]]
+family = "Onest"
+url = "app/static/Onest.ttf"
+weight = "100 900"
+
+[[theme.fontFaces]]
+family = "Bricolage"
+url = "app/static/Bricolage.ttf"
+weight = "200 800"
