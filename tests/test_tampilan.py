@@ -80,3 +80,19 @@ def test_gaya_tidak_dibuang_streamlit():
     """st.html membuang seluruh <style> jika isinya memuat tanda kurang dari."""
     for berkas in ("gaya.css", "masuk.css"):
         assert "<" not in (AKAR / "static" / berkas).read_text(encoding="utf-8")
+
+
+def test_riwayat_dan_ringkasan_saat_semua_selesai(aplikasi):
+    mode, at = aplikasi
+    if mode == "kosong":
+        pytest.skip("Belum ada tugas")
+    manajer = at.session_state["manajer"]
+    for tugas in manajer.semua():
+        manajer.ubah_status(tugas.id, "Complete")
+    # Tugas berulang melahirkan tugas baru, jadi sisanya dihapus.
+    for tugas in [x for x in manajer.semua() if not x.selesai]:
+        manajer.hapus(tugas.id)
+    for halaman, teks in (("halaman/riwayat.py", "Terakhir selesai"), ("halaman/ringkasan.py", "Semua tugas selesai.")):
+        at.switch_page(halaman).run()
+        assert not at.exception, halaman
+        assert any(teks in x.proto.body for x in at.get("html")), halaman

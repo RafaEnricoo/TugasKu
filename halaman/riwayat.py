@@ -1,4 +1,5 @@
 import datetime
+from collections import Counter
 from html import escape
 from itertools import groupby
 
@@ -8,13 +9,14 @@ import tampilan as t
 from konfigurasi import hari_ini
 
 BATAS = 30
+HARI_TAMPIL = 14
 
 manajer = t.ambil_manajer()
 kini = hari_ini()
 selesai = manajer.riwayat()
-t.kepala("Riwayat", "Semua tugas yang sudah kamu selesaikan" if selesai else "")
 
 if not selesai:
+    t.kepala("Riwayat")
     st.html('<p class="tk-hampa">Belum ada tugas yang selesai. Tugas yang kamu tandai selesai akan tercatat di sini.</p>')
     st.stop()
 
@@ -25,9 +27,21 @@ angka = t.angka(len(selesai), "tugas selesai")
 angka += t.angka(sum(x.selesai_pada >= senin for x in tercatat), "selesai minggu ini")
 if tercatat:
     angka += t.angka(round(100 * tepat / len(tercatat)), "tepat waktu", "%")
-st.html(f'<div class="tk-angka">{angka}</div>')
-
 warna = t.warna_matkul()
+if tercatat:
+    terakhir = tercatat[0]
+    kalimat = f"Terakhir selesai {t.tanggal_panjang(terakhir.selesai_pada)}: {terakhir.deskripsi}"
+else:
+    kalimat = "Semua tugas yang sudah kamu selesaikan"
+
+with st.container(key="papan-tulis"):
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.html(f"<h1>Riwayat</h1><p>{escape(kalimat)}</p>")
+        st.html(f'<div class="tk-angka">{angka}</div>', width="content")
+    rentang = [kini - datetime.timedelta(days=n) for n in range(HARI_TAMPIL - 1, -1, -1)]
+    per_hari = {d: [x for x in tercatat if x.selesai_pada == d] for d in rentang}
+    st.html(t.garis_hari(per_hari, warna, "Tugas selesai 14 hari terakhir"))
+
 cari, matkul = st.columns([2, 1], gap="medium")
 kata = cari.text_input(
     "Cari", placeholder="Cari di riwayat", icon=":material/search:", label_visibility="collapsed", key="cari-riwayat"
@@ -47,27 +61,30 @@ def kelompok(tugas) -> str:
         return "Minggu ini"
     if tanggal >= senin - datetime.timedelta(days=7):
         return "Minggu lalu"
-    return f"{t.BULAN[tanggal.month - 1]} {tanggal.year}"
+    bulan = t.BULAN[tanggal.month - 1]
+    if (tanggal.year, tanggal.month) == (kini.year, kini.month):
+        return f"Lebih awal di {bulan}"
+    return f"{bulan} {tanggal.year}"
 
 
 def ketepatan(tugas) -> str:
-    if tugas.selesai_pada is None:
-        return f"<span>Deadline {t.tanggal_pendek(tugas.deadline)}</span>"
     selisih = tugas.selisih_selesai
+    if selisih is None:
+        return "<span></span>"
     if selisih > 0:
         return f'<span class="lewat">Terlambat {selisih} hari</span>'
-    return f"<span>{f'{-selisih} hari lebih awal' if selisih else 'Tepat di hari deadline'}</span>"
+    return f'<span class="tepat">{f"{-selisih} hari lebih awal" if selisih else "Tepat di hari deadline"}</span>'
 
 
 def baris(tugas) -> None:
     tanggal = tugas.selesai_pada
     waktu = f"<time><b>{tanggal.day}</b>{t.BULAN[tanggal.month - 1][:3]}</time>" if tanggal else "<time><b>?</b></time>"
-    belajar = f"<span>{menit[tugas.id]} menit belajar</span>" if tugas.id in menit else ""
+    belajar = f"{menit[tugas.id]} menit belajar" if tugas.id in menit else ""
     with st.container(key=f"riwayat-{tugas.id}", horizontal=True, vertical_alignment="center"):
         st.html(
             f'<div class="tk-riwayat" style="--w:{warna[tugas.matkul]}">{waktu}'
             f"<p><b>{escape(tugas.matkul)}</b>{escape(tugas.deskripsi)}</p>"
-            f"<div>{ketepatan(tugas)}{belajar}</div></div>"
+            f"<div><span>{belajar}</span><span>Deadline {t.tanggal_pendek(tugas.deadline)}</span>{ketepatan(tugas)}</div></div>"
         )
         st.button(
             "Buka lagi", icon=":material/undo:", key=f"buka-{tugas.id}",
@@ -81,8 +98,9 @@ if not hasil:
 
 menit = manajer.menit_per_tugas()
 batas = st.session_state.get("batas_riwayat", BATAS)
+jumlah = Counter(map(kelompok, hasil))
 for judul, isi in groupby(hasil[:batas], key=kelompok):
-    st.html(f'<h2 class="tk-kolom">{judul}</h2>')
+    st.html(f'<h2 class="tk-kolom">{judul}<span>{jumlah[judul]}</span></h2>')
     with st.container(gap="xsmall"):
         for tugas in isi:
             baris(tugas)

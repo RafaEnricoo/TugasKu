@@ -7,7 +7,6 @@ import tampilan as t
 from konfigurasi import hari_ini
 
 HARI_TAMPIL = 14
-MAKS_BLOK = 3
 
 manajer = t.ambil_manajer()
 semua = manajer.semua()
@@ -51,26 +50,6 @@ def kemajuan() -> str:
     )
 
 
-def kolom_hari(tanggal: datetime.date) -> str:
-    isi = [x for x in aktif if x.deadline == tanggal]
-    tampil = isi if len(isi) <= MAKS_BLOK else isi[: MAKS_BLOK - 1]
-    blok = "".join(
-        f'<i style="background:{warna[x.matkul]}">'
-        f"<em>{escape(x.matkul)}</em></i>"
-        for x in tampil
-    )
-    if len(isi) > len(tampil):
-        blok += f'<i class="lagi"><em>+{len(isi) - len(tampil)} lagi</em></i>'
-    kelas = "kini" if tanggal == kini else "libur" if tanggal.weekday() > 4 else ""
-    urutan = (tanggal - kini).days
-    rincian = "".join(f"<span><b>{escape(x.matkul)}</b>{escape(x.deskripsi)}</span>" for x in isi)
-    rincian = f'<div class="tk-rincian">{rincian}</div>' if isi else ""
-    return (
-        f'<li class="{kelas}" style="--n:{urutan}"{" tabindex=0" if isi else ""}>{rincian}<div class="tk-isi-hari">{blok}</div><b>{tanggal.day}</b>'
-        f"<span>{t.HARI[tanggal.weekday()][:3]}</span></li>"
-    )
-
-
 with st.container(key="papan-tulis"):
     with st.container(horizontal=True, vertical_alignment="center"):
         st.html(f"<h1>{t.tanggal_panjang(kini)}</h1><p>{escape(kalimat)}</p>")
@@ -88,14 +67,8 @@ with st.container(key="papan-tulis"):
     if galat := st.session_state.pop("galat_kalimat", None):
         st.html(f'<p class="tk-galat" role="alert">{escape(galat)}</p>')
     rentang = [kini + datetime.timedelta(days=i) for i in range(HARI_TAMPIL)]
-    dipakai = [m for m in warna if any(x.matkul == m and x.deadline in rentang for x in aktif)]
-    legenda = "".join(f'<li><i style="background:{warna[m]}"></i>{escape(m)}</li>' for m in dipakai)
-    paling_banyak = max(sum(x.deadline == d for x in aktif) for d in rentang)
-    baris = min(max(paling_banyak, 1), MAKS_BLOK)
-    st.html(
-        f'<ol class="tk-garis {"masuk" if st.session_state.masuk else ""}" style="--baris:{baris}" aria-label="Deadline 14 hari ke depan">{"".join(map(kolom_hari, rentang))}</ol>'
-        f'<ul class="tk-legenda">{legenda}</ul>'
-    )
+    per_hari = {d: [x for x in aktif if x.deadline == d] for d in rentang}
+    st.html(t.garis_hari(per_hari, warna, "Deadline 14 hari ke depan"))
 
 if st.session_state.pop("buka_formulir", False):
     t.dialog_tambah()

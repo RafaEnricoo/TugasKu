@@ -33,6 +33,7 @@ BULAN = [
 
 # Warna pembatas binder. Mata kuliah kesembilan dan seterusnya memakai abu-abu.
 WARNA_MATKUL = ["#2F6FDE", "#D9480F", "#7A4FD0", "#0E8A7D", "#C2307A", "#8A6A00", "#4D7C0F", "#A33A3A"]
+MAKS_BLOK = 3  # blok per hari di deretan hari
 WARNA_LAIN = "#5E6E67"
 
 # Tulisan tombol untuk memindahkan tugas ke status berikutnya.
@@ -359,6 +360,40 @@ def angka(nilai: int, teks: str, satuan: str = "", kelas: str = "") -> str:
     """Angka besar yang menghitung naik saat halaman dibuka."""
     hitung = f'<i class="tk-hitung" style="--ke:{nilai}" aria-hidden="true"></i>' if st.session_state.masuk else nilai
     return f'<div class="{kelas}"><b aria-label="{nilai}{satuan}">{hitung}{satuan}</b>{teks}</div>'
+
+
+def daftar_rincian(tugas: list[Tugas]) -> str:
+    """Kotak kecil yang muncul saat kursor berada di atas sebuah hari atau minggu."""
+    isi = "".join(f"<span><b>{escape(x.matkul)}</b>{escape(x.deskripsi)}</span>" for x in tugas[:6])
+    if len(tugas) > 6:
+        isi += f"<span>dan {len(tugas) - 6} lagi</span>"
+    return f'<div class="tk-rincian">{isi}</div>' if tugas else ""
+
+
+def garis_hari(per_hari: dict[datetime.date, list[Tugas]], warna: dict[str, str], label: str) -> str:
+    """Deretan hari dengan blok berwarna untuk tiap tugas."""
+    kini = hari_ini()
+
+    def kolom(urutan: int, tanggal: datetime.date, isi: list[Tugas]) -> str:
+        tampil = isi if len(isi) <= MAKS_BLOK else isi[: MAKS_BLOK - 1]
+        blok = "".join(f'<i style="background:{warna[x.matkul]}"><em>{escape(x.matkul)}</em></i>' for x in tampil)
+        if len(isi) > len(tampil):
+            blok += f'<i class="lagi"><em>+{len(isi) - len(tampil)} lagi</em></i>'
+        kelas = "kini" if tanggal == kini else "libur" if tanggal.weekday() > 4 else ""
+        return (
+            f'<li class="{kelas}" style="--n:{urutan}"{" tabindex=0" if isi else ""}>{daftar_rincian(isi)}'
+            f'<div class="tk-isi-hari">{blok}</div><b>{tanggal.day}</b><span>{HARI[tanggal.weekday()][:3]}</span></li>'
+        )
+
+    baris = min(max(1, *(len(x) for x in per_hari.values())), MAKS_BLOK)
+    dipakai = {x.matkul for isi in per_hari.values() for x in isi}
+    legenda = "".join(f'<li><i style="background:{w}"></i>{escape(m)}</li>' for m, w in warna.items() if m in dipakai)
+    hari = "".join(kolom(n, d, isi) for n, (d, isi) in enumerate(per_hari.items()))
+    masuk = " masuk" if st.session_state.masuk else ""
+    return (
+        f'<ol class="tk-garis{masuk}" style="--baris:{baris}" aria-label="{label}">{hari}</ol>'
+        f'<ul class="tk-legenda">{legenda}</ul>'
+    )
 
 
 def kosong() -> None:

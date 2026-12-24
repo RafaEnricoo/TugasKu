@@ -60,6 +60,14 @@ SESI = [
     ("Laporan instalasi Active Directory", 3, 75),
     ("Diagram kelas aplikasi to-do list", 1, 50),
     ("Diagram kelas aplikasi to-do list", 0, 25),
+    ("Laporan jobsheet 5, polimorfisme", 8, 50),
+    ("Latihan 12 soal subnetting", 9, 25),
+    ("Laporan jobsheet 5, membersihkan data dengan Pandas", 10, 50),
+    ("Laporan jobsheet 5, membersihkan data dengan Pandas", 11, 25),
+    ("Pivot dan dashboard di Excel", 14, 75),
+    ("Pivot dan dashboard di Excel", 15, 25),
+    ("Revisi model database MongoDB", 17, 50),
+    ("Presentasi produk teknologi", 19, 25),
 ]
 
 
