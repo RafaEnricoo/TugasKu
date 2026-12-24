@@ -8,6 +8,7 @@ import pandas as pd
 from database import Database
 from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI, WARNA_LAIN, WARNA_MATKUL, hari_ini
 from model import Langkah, SesiFokus, Tugas
+from warna import sah
 
 KOLOM = [
     "matkul", "deskripsi", "deadline", "prioritas", "status",
@@ -186,13 +187,17 @@ class ManajerTugas:
         return {m: tersimpan[m] for m in daftar}
 
     def atur_warna(self, matkul: str, warna: str) -> None:
-        if warna not in WARNA_MATKUL and warna != WARNA_LAIN:
+        if not sah(warna):
             raise ValueError("Warna tidak dikenal.")
         self._db.jalankan(
             "INSERT INTO matkul (pemilik, nama, warna) VALUES (?, ?, ?) "
             "ON CONFLICT (pemilik, nama) DO UPDATE SET warna = excluded.warna",
-            (self._pemilik, matkul, warna),
+            (self._pemilik, matkul, warna.upper()),
         )
+
+    def lepas_warna(self, matkul: str) -> None:
+        """Hapus warna pilihan, lalu mata kuliah itu mendapat warna otomatis."""
+        self._db.jalankan("DELETE FROM matkul WHERE pemilik = ? AND nama = ?", (self._pemilik, matkul))
 
     def tabel(self) -> pd.DataFrame:
         """Semua tugas sebagai DataFrame untuk grafik dan unduhan CSV."""

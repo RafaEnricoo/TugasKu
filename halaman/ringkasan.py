@@ -6,6 +6,7 @@ import streamlit as st
 
 import tampilan as t
 from konfigurasi import PRIORITAS, STATUS, STATUS_SELESAI, hari_ini
+from warna import gaya_warna
 
 PEKAN = datetime.timedelta(weeks=1)
 
@@ -91,7 +92,7 @@ def per_matkul() -> str:
         sisa = jumlah[m] - usai[m]
         bagian = f'<i style="flex:{usai[m]}"></i>' * bool(usai[m]) + f'<i class="sisa" style="flex:{sisa}"></i>' * bool(sisa)
         baris += (
-            f'<li style="--w:{warna[m]};--n:{n}"><b>{escape(m)}</b>'
+            f'<li style="{gaya_warna(warna[m])};--n:{n}"><b>{escape(m)}</b>'
             f'<div><div class="batang" style="width:{100 * jumlah[m] / paling:.1f}%">{bagian}</div></div>'
             f"<span>{usai[m]} dari {jumlah[m]}</span><span>{f'{menit[m]} menit' if menit[m] else '–'}</span></li>"
         )

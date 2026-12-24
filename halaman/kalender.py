@@ -7,6 +7,7 @@ import streamlit as st
 import tampilan as t
 from ekspor import buat_ics
 from konfigurasi import WIB, hari_ini
+from warna import gaya_warna
 
 manajer = t.ambil_manajer()
 semua = manajer.semua()
@@ -69,7 +70,7 @@ def sel(tanggal: datetime.date) -> str:
     kelas += [] if isi else ["hampa"]
     tugas = "".join(
         f'<li class="{"usai" if x.selesai else "lewat" if x.terlambat(kini) else ""}" '
-        f'style="--w:{warna[x.matkul]};--n:{urutan[x.id]}"><button data-tugas="{x.id}">'
+        f'style="{gaya_warna(warna[x.matkul])};--n:{urutan[x.id]}"><button data-tugas="{x.id}">'
         f"<b>{escape(x.matkul)}</b><span>{escape(x.deskripsi)}</span></button></li>"
         for x in isi
     )

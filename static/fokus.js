@@ -111,6 +111,7 @@ export default function ({ data, parentElement, setTriggerValue }) {
     gambarAngka(`${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`, jalan)
     wadah.style.setProperty('--maju', 1 - ms / (total * 60000))
     wadah.style.setProperty('--w', istirahat ? '#2A5C4E' : (s || data).warna)
+    wadah.style.setProperty('--t', istirahat ? '#fff' : (s || data).tulisan || '#fff')
     cari('.tk-timer-matkul').textContent = istirahat ? 'Istirahat' : (s || data).matkul
     cari('.tk-timer-tugas').textContent = istirahat ? 'Jauh dari layar sebentar, minum, regangkan badan.' : (s || data).tugas
     wadah.classList.toggle('jalan', jalan)

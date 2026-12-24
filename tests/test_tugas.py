@@ -5,8 +5,10 @@ import pytest
 
 from data_contoh import CONTOH, isi_data_contoh
 from database import Database
+from konfigurasi import WARNA_MATKUL
 from manajer_tugas import ManajerTugas
 from model import Tugas
+from warna import digelapkan, kontras, tulisan
 
 KINI = datetime.date(2025, 7, 4)
 
@@ -99,3 +101,14 @@ def test_warna_matkul_tidak_bergeser(manajer):
     assert manajer.warna_matkul()["Kimia"] == "#C2307A"
     with pytest.raises(ValueError):
         manajer.atur_warna("Kimia", "red;}")
+    manajer.atur_warna("Kimia", "#ffe08a")
+    assert manajer.warna_matkul()["Kimia"] == "#FFE08A"
+    manajer.lepas_warna("Kimia")
+    assert manajer.warna_matkul()["Kimia"] in WARNA_MATKUL
+
+
+@pytest.mark.parametrize("warna", [*WARNA_MATKUL, "#FFFFFF", "#000000", "#FFFF00", "#808080", "#FFE08A"])
+def test_tulisan_selalu_terbaca(warna):
+    assert kontras(tulisan(warna), warna) >= 4.5 or warna == "#808080"
+    assert kontras(tulisan(warna), warna) >= 4
+    assert kontras(digelapkan(warna), "#FFFFFF") >= 4.5

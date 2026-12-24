@@ -27,6 +27,7 @@ from konfigurasi import (
 from manajer_tugas import ManajerTugas
 from model import Langkah, Tugas
 from tulis_cepat import PenguraiTugas
+from warna import gaya_warna
 
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 BULAN = [
@@ -178,12 +179,15 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
         with st.container(key="pilih-warna"):
             warna = st.segmented_control(
                 "Warna mata kuliah",
-                ["", *WARNA_MATKUL],
-                default=warna_lama if warna_lama in WARNA_MATKUL else "",
-                format_func=lambda w: WARNA_MATKUL.get(w, "Otomatis"),
+                ["", *WARNA_MATKUL, "sendiri"],
+                default=warna_lama if warna_lama in WARNA_MATKUL else "sendiri" if warna_lama else "",
+                format_func=lambda w: WARNA_MATKUL.get(w, "Sendiri" if w else "Otomatis"),
                 width="stretch",
                 required=True,
             )
+            # Baris ini hanya terlihat saat "Sendiri" dipilih (lihat gaya.css).
+            with st.container(key="warna-sendiri"):
+                bebas = st.color_picker("Klik kotak untuk ganti", value=warna_lama or "#2563EB")
         deskripsi = st.text_input(
             "Tugas", value=tugas.deskripsi if tugas else "", placeholder="Contoh: Laporan jobsheet 6"
         )
@@ -240,7 +244,10 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
                 pesan("Tugas ditambahkan.")
             # Warna berlaku untuk semua tugas di mata kuliah itu.
             pindah_matkul = tugas and baru.matkul != tugas.matkul
-            if warna and not (pindah_matkul and warna == warna_lama):
+            warna = bebas.upper() if warna == "sendiri" else warna
+            if not warna and tugas and not pindah_matkul:
+                manajer.lepas_warna(baru.matkul)
+            elif warna and not (pindah_matkul and warna == warna_lama):
                 manajer.atur_warna(baru.matkul, warna)
             sorot(baru.id)
             st.rerun()
@@ -270,7 +277,7 @@ def dialog_rincian(id_tugas: int) -> None:
         return
     deadline, kelas = teks_deadline(tugas)
     st.html(
-        f'<div class="tk-kepala-rincian" style="--w:{warna_matkul()[tugas.matkul]}"><b>{escape(tugas.matkul)}</b>'
+        f'<div class="tk-kepala-rincian" style="{gaya_warna(warna_matkul()[tugas.matkul])}"><b>{escape(tugas.matkul)}</b>'
         f"<h3>{escape(tugas.deskripsi)}</h3>"
         f'<p><span class="tk-tgl {kelas}">{deadline}</span>{STATUS[tugas.status]}, prioritas {PRIORITAS[tugas.prioritas].lower()}</p></div>'
     )
@@ -302,7 +309,7 @@ def lanjut_edit() -> None:
 @st.dialog("Hapus tugas ini?")
 def dialog_hapus(tugas: Tugas) -> None:
     st.html(
-        f'<div class="tk-dihapus" style="--w:{warna_matkul()[tugas.matkul]}"><b>{escape(tugas.matkul)}</b>'
+        f'<div class="tk-dihapus" style="{gaya_warna(warna_matkul()[tugas.matkul])}"><b>{escape(tugas.matkul)}</b>'
         f"<p>{escape(tugas.deskripsi)}</p><span>{teks_deadline(tugas)[0]}</span></div>"
         '<p class="tk-ingat">Tugas yang sudah dihapus tidak bisa dikembalikan.</p>'
     )
@@ -442,7 +449,7 @@ def garis_hari(per_hari: dict[datetime.date, list[Tugas]], warna: dict[str, str]
 
     def kolom(urutan: int, tanggal: datetime.date, isi: list[Tugas]) -> str:
         tampil = isi if len(isi) <= MAKS_BLOK else isi[: MAKS_BLOK - 1]
-        blok = "".join(f'<i style="background:{warna[x.matkul]}"><em>{escape(x.matkul)}</em></i>' for x in tampil)
+        blok = "".join(f'<i style="{gaya_warna(warna[x.matkul])}"><em>{escape(x.matkul)}</em></i>' for x in tampil)
         if len(isi) > len(tampil):
             blok += f'<i class="lagi"><em>+{len(isi) - len(tampil)} lagi</em></i>'
         kelas = "kini" if tanggal == kini else "libur" if tanggal.weekday() > 4 else ""
@@ -453,7 +460,7 @@ def garis_hari(per_hari: dict[datetime.date, list[Tugas]], warna: dict[str, str]
 
     baris = min(max(1, *(len(x) for x in per_hari.values())), MAKS_BLOK)
     dipakai = {x.matkul for isi in per_hari.values() for x in isi}
-    legenda = "".join(f'<li><i style="background:{w}"></i>{escape(m)}</li>' for m, w in warna.items() if m in dipakai)
+    legenda = "".join(f'<li><i style="{gaya_warna(w)}"></i>{escape(m)}</li>' for m, w in warna.items() if m in dipakai)
     hari = "".join(kolom(n, d, isi) for n, (d, isi) in enumerate(per_hari.items()))
     masuk = " masuk" if st.session_state.masuk else ""
     return (
@@ -492,7 +499,7 @@ def kartu(tugas: Tugas, warna: str) -> None:
         gaya += " beres" if tugas.selesai else " sorot"
     with st.container(key=f"kartu-{tugas.id}", gap="small"):
         st.html(
-            f'<div class="tk-tab" style="background:{warna}">{escape(tugas.matkul)}</div>'
+            f'<div class="tk-tab" style="{gaya_warna(warna)}">{escape(tugas.matkul)}</div>'
             f'<p class="tk-isi {gaya}"><span>{escape(tugas.deskripsi)}</span></p>'
             f'<p class="tk-info"><span class="tk-tgl {kelas}">{teks}</span>'
             f'<span class="tk-pri {tugas.prioritas.lower()}">{PRIORITAS[tugas.prioritas]}</span></p>'

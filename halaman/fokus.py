@@ -5,6 +5,7 @@ import streamlit as st
 
 import tampilan as t
 from konfigurasi import hari_ini
+from warna import gaya_warna, tulisan
 
 manajer = t.ambil_manajer()
 semua = manajer.semua()
@@ -45,6 +46,7 @@ t.komponen("fokus")(
         "matkul": tugas.matkul,
         "tugas": tugas.deskripsi,
         "warna": warna[tugas.matkul],
+        "tulisan": tulisan(warna[tugas.matkul]),
     },
     on_usai_change=lambda: t.catat_fokus("timer"),
 )
@@ -59,7 +61,7 @@ def daftar_sesi() -> str:
     if not sesi_kini:
         return '<p class="tk-hampa">Belum ada sesi. Sesi pertamamu akan muncul di sini.</p>'
     baris = "".join(
-        f'<li style="--w:{warna.get(s.matkul, t.WARNA_LAIN)};--n:{n}"><span><b>{escape(s.matkul)}</b>'
+        f'<li style="{gaya_warna(warna.get(s.matkul, t.WARNA_LAIN))};--n:{n}"><span><b>{escape(s.matkul)}</b>'
         f"{escape(deskripsi.get(s.id_tugas, 'Tugas sudah dihapus'))}</span><em>{s.menit} menit</em></li>"
         for n, s in enumerate(reversed(sesi_kini))
     )

@@ -7,6 +7,7 @@ import streamlit as st
 
 import tampilan as t
 from konfigurasi import hari_ini
+from warna import gaya_warna
 
 BATAS = 30
 HARI_TAMPIL = 14
@@ -82,7 +83,7 @@ def baris(tugas) -> None:
     belajar = f"{menit[tugas.id]} menit belajar" if tugas.id in menit else ""
     with st.container(key=f"riwayat-{tugas.id}", horizontal=True, vertical_alignment="center"):
         st.html(
-            f'<div class="tk-riwayat" style="--w:{warna[tugas.matkul]}">{waktu}'
+            f'<div class="tk-riwayat" style="{gaya_warna(warna[tugas.matkul])}">{waktu}'
             f"<p><b>{escape(tugas.matkul)}</b>{escape(tugas.deskripsi)}</p>"
             f"<div><span>{belajar}</span><span>Deadline {t.tanggal_pendek(tugas.deadline)}</span>{ketepatan(tugas)}</div></div>"
         )

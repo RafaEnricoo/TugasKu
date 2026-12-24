@@ -27,14 +27,18 @@ PRIORITAS = {
 ULANG = {0: "Tidak", 1: "Tiap minggu", 2: "Tiap 2 minggu"}
 # Warna mata kuliah. Setelah semuanya terpakai, mata kuliah berikutnya memakai abu-abu kecuali dipilih sendiri.
 WARNA_MATKUL = {
-    "#2F6FDE": "Biru",
-    "#D9480F": "Jingga",
-    "#7A4FD0": "Ungu",
-    "#0E8A7D": "Toska",
-    "#C2307A": "Merah muda",
-    "#8A6A00": "Cokelat",
-    "#4D7C0F": "Hijau",
-    "#A33A3A": "Merah bata",
+    "#2563EB": "Biru",
+    "#F97316": "Jingga",
+    "#7C3AED": "Ungu",
+    "#14B8A6": "Toska",
+    "#EC4899": "Merah muda",
+    "#84CC16": "Hijau limau",
+    "#E11D48": "Merah mawar",
+    "#0EA5E9": "Biru langit",
+    "#C084FC": "Lavender",
+    "#15803D": "Hijau daun",
+    "#FDA4AF": "Persik",
+    "#92400E": "Cokelat",
 }
 WARNA_LAIN = "#5E6E67"
 STATUS_AWAL = "Pending"
