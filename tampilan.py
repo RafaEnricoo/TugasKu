@@ -8,12 +8,12 @@ from pathlib import Path
 
 import streamlit as st
 
+import akun
 from data_contoh import isi_data_contoh
 from database import Database
 from konfigurasi import (
     DIREKTORI,
     LOKASI_DB,
-    MODE_DEMO,
     PRIORITAS,
     PRIORITAS_AWAL,
     STATUS,
@@ -45,15 +45,15 @@ def pasang_gaya() -> None:
 
 
 def ambil_manajer() -> ManajerTugas:
-    """Satu manajer per sesi. Pada mode demo, databasenya juga satu per sesi."""
+    """Satu manajer per sesi. Pada mode coba, databasenya juga satu per sesi."""
     if "manajer" not in st.session_state:
-        if MODE_DEMO:
+        if akun.sedang_coba():
             st.session_state.folder_demo = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
             lokasi = Path(st.session_state.folder_demo.name) / "demo.db"
         else:
             lokasi = LOKASI_DB
-        st.session_state.manajer = ManajerTugas(Database(lokasi))
-        if MODE_DEMO:
+        st.session_state.manajer = ManajerTugas(Database(lokasi), akun.pemilik())
+        if akun.sedang_coba():
             isi_data_contoh(st.session_state.manajer, hari_ini())
     return st.session_state.manajer
 
@@ -342,6 +342,14 @@ def bilah_atas(menu: list, halaman) -> None:
         )
         if st.button("Tambah tugas", icon=":material/add:", key="tambah-atas", type="primary"):
             dialog_tambah()
+        if akun.sedang_coba() or akun.sudah_masuk():
+            with st.popover("", icon=":material/person:", key="akun"):
+                if akun.sudah_masuk():
+                    st.html(f"<b>{escape(st.user.get('name') or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
+                    st.button("Keluar", icon=":material/logout:", key="keluar", on_click=akun.keluar, width="stretch")
+                else:
+                    st.html("<b>Mode coba</b><p>Tugas di sini hilang setelah halaman dimuat ulang.</p>")
+                    st.button("Kembali ke halaman masuk", key="keluar", on_click=akun.keluar, width="stretch")
     with st.container(key="menu-hp", horizontal=True):
         for i, h in enumerate(menu):
             with st.container(key=f"hp-{i}-{'kini' if h.title == halaman.title else 'lain'}"):

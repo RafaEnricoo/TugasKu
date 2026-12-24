@@ -41,3 +41,41 @@ def test_tugas_orang_lain_tidak_bisa_diubah(berdua):
     assert not budi.hapus(tugas.id)
     utuh = ani.cari(tugas.id)
     assert (utuh.deskripsi, utuh.status, utuh.langkah[0].selesai) == ("Kuis", "Pending", False)
+
+
+def test_akun_google_membuka_datanya_sendiri(tmp_path, monkeypatch):
+    """Login ditiru: dua akun memakai satu database, masing-masing hanya melihat tugasnya."""
+    import importlib
+
+    import akun
+    import konfigurasi
+    from conftest import AKAR
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("TUGASKU_DEMO", "")
+    monkeypatch.setenv("TUGASKU_DB", str(tmp_path / "bersama.db"))
+    importlib.reload(konfigurasi)
+    import tampilan
+
+    importlib.reload(tampilan)
+    monkeypatch.setattr(akun, "login_aktif", lambda: True)
+
+    def buka(sub):
+        monkeypatch.setattr(akun.st, "user", _Pengguna(sub))
+        return AppTest.from_file(str(AKAR / "main_app.py"), default_timeout=20).run()
+
+    tamu = buka(None)
+    assert not tamu.exception and "manajer" not in tamu.session_state
+    assert any(b.key == "masuk-google" for b in tamu.button)
+    ani = buka("111")
+    assert not ani.exception
+    ani.session_state["manajer"].tambah(Tugas("Statistika", "Kuis", KINI))
+    budi = buka("222")
+    assert not budi.exception and budi.session_state["manajer"].semua() == []
+    assert [x.deskripsi for x in buka("111").session_state["manajer"].semua()] == ["Kuis"]
+
+
+class _Pengguna(dict):
+    def __init__(self, sub):
+        super().__init__({"sub": sub, "name": "Uji", "email": "uji@contoh.id"} if sub else {})
+        self.is_logged_in = sub is not None

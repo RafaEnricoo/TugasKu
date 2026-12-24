@@ -2,6 +2,8 @@
 
 import streamlit as st
 
+import akun
+import pintu
 import tampilan
 
 st.set_page_config(page_title="TugasKu", page_icon="static/ikon.svg", layout="wide")
@@ -15,7 +17,12 @@ menu = [
     st.Page("halaman/riwayat.py", title="Riwayat", icon=":material/history:"),
     st.Page("halaman/ringkasan.py", title="Ringkasan", icon=":material/monitoring:"),
 ]
-halaman = st.navigation(menu, position="top")
+belum_masuk = akun.perlu_masuk()
+halaman = st.navigation(menu, position="hidden" if belum_masuk else "top")
+if belum_masuk:
+    st.session_state.pop("halaman", None)
+    pintu.tampilkan()
+    st.stop()
 tampilan.siapkan_animasi(halaman.title)
 tampilan.bilah_atas(menu, halaman)
 tampilan.tampilkan_pesan()

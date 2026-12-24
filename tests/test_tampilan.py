@@ -19,7 +19,26 @@ def aplikasi(request, tmp_path, monkeypatch):
     import tampilan
 
     importlib.reload(tampilan)
-    return request.param, AppTest.from_file(str(AKAR / "main_app.py"), default_timeout=20).run()
+    at = AppTest.from_file(str(AKAR / "main_app.py"), default_timeout=20).run()
+    if request.param == "demo":
+        at.button(key="masuk-coba").click().run()
+    return request.param, at
+
+
+def test_halaman_masuk(aplikasi):
+    """Mode demo dimulai dari halaman masuk. Di komputer sendiri, aplikasinya langsung terbuka."""
+    mode, at = aplikasi
+    assert not at.exception
+    if mode == "kosong":
+        assert not any(b.key == "masuk-coba" for b in at.button)
+        return
+    assert len(at.session_state["manajer"].semua()) == 15
+    at.button(key="keluar").click().run()
+    assert not at.exception
+    assert "manajer" not in at.session_state
+    at.button(key="masuk-google").click().run()
+    assert any("belum diaktifkan" in x.proto.body for x in at.get("html"))
+    assert "manajer" not in at.session_state
 
 
 def test_semua_halaman_terbuka(aplikasi):
