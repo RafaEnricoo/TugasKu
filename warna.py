@@ -22,10 +22,8 @@ def kontras(a: str, b: str) -> float:
 
 
 def tulisan(warna: str) -> str:
-    """Warna tulisan di atas `warna`: putih selama terbaca, selain itu yang kontrasnya lebih tinggi."""
-    if kontras(PUTIH, warna) >= 4.5:
-        return PUTIH
-    return max(PUTIH, GELAP, key=lambda t: kontras(t, warna))
+    """Warna tulisan di atas `warna`: putih, kecuali warnanya terlalu muda."""
+    return PUTIH if kontras(PUTIH, warna) >= 3 else GELAP
 
 
 def digelapkan(warna: str) -> str:

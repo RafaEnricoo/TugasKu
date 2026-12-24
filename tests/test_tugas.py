@@ -109,6 +109,7 @@ def test_warna_matkul_tidak_bergeser(manajer):
 
 @pytest.mark.parametrize("warna", [*WARNA_MATKUL, "#FFFFFF", "#000000", "#FFFF00", "#808080", "#FFE08A"])
 def test_tulisan_selalu_terbaca(warna):
-    assert kontras(tulisan(warna), warna) >= 4.5 or warna == "#808080"
-    assert kontras(tulisan(warna), warna) >= 4
+    batas = 4.5 if warna in WARNA_MATKUL else 3
+    assert kontras(tulisan(warna), warna) >= batas
+    assert warna not in WARNA_MATKUL or tulisan(warna) == "#FFFFFF"
     assert kontras(digelapkan(warna), "#FFFFFF") >= 4.5

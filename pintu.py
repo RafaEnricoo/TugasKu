@@ -10,11 +10,11 @@ PERAGA = """
   <div class="tk-ketik"><p><span>Kuis regresi #Statistika besok !tinggi</span><i></i></p><b>Tambah</b></div>
   <div class="tk-lajur">
     <section><h2>Belum mulai</h2><div class="tk-slot"></div>
-      <article style="--w:#84CC16;--t:#14231E"><b>Bahasa Inggris</b><p>Presentasi produk</p><small>Kamis<em>Sedang</em></small></article></section>
+      <article style="--w:#4D8405"><b>Bahasa Inggris</b><p>Presentasi produk</p><small>Kamis<em>Sedang</em></small></article></section>
     <section><h2>Dikerjakan</h2><div class="tk-slot"></div>
       <article style="--w:#7C3AED"><b>Jaringan Komputer</b><p>Konfigurasi VLAN</p><small>Senin<em>Tinggi</em></small></article></section>
     <section><h2>Selesai</h2><div class="tk-slot"></div>
-      <article class="usai" style="--w:#EC4899;--t:#14231E"><b>Sistem Tertanam</b><p><span>Laporan sensor</span></p><small>Kemarin<em>Sedang</em></small></article></section>
+      <article class="usai" style="--w:#E11B79"><b>Sistem Tertanam</b><p><span>Laporan sensor</span></p><small>Kemarin<em>Sedang</em></small></article></section>
     <article class="tk-jalan" style="--w:#2563EB"><b>Statistika</b><p><span>Kuis regresi</span></p><small>Besok<em>Tinggi</em></small></article>
   </div>
 </div>

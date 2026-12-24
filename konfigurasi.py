@@ -28,16 +28,16 @@ ULANG = {0: "Tidak", 1: "Tiap minggu", 2: "Tiap 2 minggu"}
 # Warna mata kuliah. Setelah semuanya terpakai, mata kuliah berikutnya memakai abu-abu kecuali dipilih sendiri.
 WARNA_MATKUL = {
     "#2563EB": "Biru",
-    "#F97316": "Jingga",
+    "#CC4C04": "Jingga",
     "#7C3AED": "Ungu",
-    "#14B8A6": "Toska",
-    "#EC4899": "Merah muda",
-    "#84CC16": "Hijau limau",
-    "#E11D48": "Merah mawar",
-    "#0EA5E9": "Biru langit",
-    "#C084FC": "Lavender",
+    "#05847B": "Toska",
+    "#E11B79": "Merah muda",
+    "#4D8405": "Hijau limau",
+    "#DC1F3C": "Merah",
+    "#047BBC": "Biru langit",
+    "#B43BD6": "Magenta",
     "#15803D": "Hijau daun",
-    "#FDA4AF": "Persik",
+    "#64748B": "Abu kebiruan",
     "#92400E": "Cokelat",
 }
 WARNA_LAIN = "#5E6E67"
