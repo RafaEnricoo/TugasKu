@@ -330,6 +330,22 @@ def catat_fokus(kunci: str) -> None:
         pesan("Belum sampai satu menit, jadi tidak dicatat.", "timer_off")
 
 
+def menu_akun() -> None:
+    """Avatar di ujung bilah atas: huruf depan nama jika sudah login, siluet jika tidak."""
+    nama = (st.user.get("name") or "") if akun.sudah_masuk() else ""
+    huruf = nama[:1].upper() if nama[:1].isalnum() else ""
+    if huruf:
+        st.html(f"<style>:root{{--inisial:'{huruf}'}}</style>")
+    kunci = "akun-google" if huruf else "akun-tamu"
+    with st.container(key=kunci, width="content"), st.popover("Akun", key="akun"):
+        if akun.sudah_masuk():
+            st.html(f"<b>{escape(nama or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
+            st.button("Keluar", icon=":material/logout:", key="keluar", on_click=akun.keluar, width="stretch")
+        else:
+            st.html("<b>Mode coba</b><p>Tugas di sini hilang setelah halaman dimuat ulang.</p>")
+            st.button("Kembali ke halaman masuk", key="keluar", on_click=akun.keluar, width="stretch")
+
+
 def bilah_atas(menu: list, halaman) -> None:
     """Isi kanan bilah atas: timer yang sedang berjalan dan tombol tambah. Di HP ada menu bawah."""
     terlambat = sum(x.terlambat(hari_ini()) for x in ambil_manajer().semua())
@@ -343,13 +359,7 @@ def bilah_atas(menu: list, halaman) -> None:
         if st.button("Tambah tugas", icon=":material/add:", key="tambah-atas", type="primary"):
             dialog_tambah()
         if akun.sedang_coba() or akun.sudah_masuk():
-            with st.popover("", icon=":material/person:", key="akun"):
-                if akun.sudah_masuk():
-                    st.html(f"<b>{escape(st.user.get('name') or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
-                    st.button("Keluar", icon=":material/logout:", key="keluar", on_click=akun.keluar, width="stretch")
-                else:
-                    st.html("<b>Mode coba</b><p>Tugas di sini hilang setelah halaman dimuat ulang.</p>")
-                    st.button("Kembali ke halaman masuk", key="keluar", on_click=akun.keluar, width="stretch")
+            menu_akun()
     with st.container(key="menu-hp", horizontal=True):
         for i, h in enumerate(menu):
             with st.container(key=f"hp-{i}-{'kini' if h.title == halaman.title else 'lain'}"):
