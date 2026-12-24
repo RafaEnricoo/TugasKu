@@ -18,6 +18,7 @@ from konfigurasi import (
     PRIORITAS_AWAL,
     STATUS,
     STATUS_AWAL,
+    STATUS_SELESAI,
     ULANG,
     hari_ini,
 )
@@ -163,7 +164,7 @@ def _susun_langkah(teks: str, lama: list[Langkah]) -> list[Langkah]:
     return [Langkah(baris, baris in selesai) for baris in map(str.strip, teks.splitlines()) if baris]
 
 
-def _formulir(tugas: Tugas | None) -> None:
+def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None:
     manajer = ambil_manajer()
     daftar = manajer.daftar_matkul()
     with st.form("formulir_tugas", border=False):
@@ -178,7 +179,7 @@ def _formulir(tugas: Tugas | None) -> None:
             "Tugas", value=tugas.deskripsi if tugas else "", placeholder="Contoh: Laporan jobsheet 6"
         )
         kiri, kanan = st.columns(2)
-        deadline = kiri.date_input("Deadline", value=tugas.deadline if tugas else hari_ini(), format="DD/MM/YYYY")
+        deadline = kiri.date_input("Deadline", value=tugas.deadline if tugas else tanggal or hari_ini(), format="DD/MM/YYYY")
         status = kanan.selectbox(
             "Status",
             list(STATUS),
@@ -233,8 +234,8 @@ def _formulir(tugas: Tugas | None) -> None:
 
 
 @st.dialog("Tambah tugas")
-def dialog_tambah() -> None:
-    _formulir(None)
+def dialog_tambah(tanggal: datetime.date | None = None) -> None:
+    _formulir(None, tanggal)
 
 
 @st.dialog("Edit tugas")
@@ -247,8 +248,24 @@ def dialog_rincian(id_tugas: int) -> None:
     tugas = ambil_manajer().cari(id_tugas)
     if tugas is None:
         return
-    st.html(f'<p class="tk-isi">{escape(tugas.matkul)}: {escape(tugas.deskripsi)}</p>')
+    deadline, kelas = teks_deadline(tugas)
+    st.html(
+        f'<div class="tk-kepala-rincian" style="--w:{warna_matkul()[tugas.matkul]}"><b>{escape(tugas.matkul)}</b>'
+        f"<h3>{escape(tugas.deskripsi)}</h3>"
+        f'<p><span class="tk-tgl {kelas}">{deadline}</span>{STATUS[tugas.status]}, prioritas {PRIORITAS[tugas.prioritas].lower()}</p></div>'
+    )
     rincian(tugas)
+    with st.container(horizontal=True, key="aksi-rincian"):
+        if tugas.selesai:
+            tujuan, label, ikon = "In Progress", "Buka lagi", ":material/undo:"
+        else:
+            tujuan, label, ikon = STATUS_SELESAI, "Selesai", ":material/check:"
+        if st.button(label, icon=ikon, width="stretch"):
+            aksi_status(tugas.id, tujuan)
+            st.rerun()
+        if st.button("Edit", icon=":material/edit:", width="stretch"):
+            st.session_state.edit_dari_rincian = tugas.id
+            st.rerun()
     if not tugas.selesai and st.button("Kerjakan dengan timer", icon=":material/timer:", type="primary", width="stretch"):
         st.session_state.fokus_ke = tugas.id
         st.switch_page("halaman/fokus.py")
@@ -342,7 +359,7 @@ def rincian(tugas: Tugas) -> None:
     if tugas.ulang:
         st.caption(f"Berulang {ULANG[tugas.ulang].lower()}. Tugas berikutnya dibuat saat yang ini selesai.")
     if not (tugas.langkah or tugas.catatan or tugas.tautan):
-        st.caption("Belum ada langkah atau catatan. Tambahkan lewat tombol edit di kartu tugas.")
+        st.caption("Belum ada langkah atau catatan. Tambahkan lewat tombol Edit.")
 
 
 def geser_kartu() -> None:

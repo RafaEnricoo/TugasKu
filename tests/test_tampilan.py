@@ -96,3 +96,27 @@ def test_riwayat_dan_ringkasan_saat_semua_selesai(aplikasi):
         at.switch_page(halaman).run()
         assert not at.exception, halaman
         assert any(teks in x.proto.body for x in at.get("html")), halaman
+
+
+@pytest.mark.parametrize("label", ["Selesai", "Edit"])
+def test_rincian_dari_kalender(aplikasi, label):
+    mode, at = aplikasi
+    if mode == "kosong":
+        pytest.skip("Belum ada tugas")
+
+    def uji(id_tugas):
+        import tampilan
+
+        tampilan.dialog_rincian(id_tugas)
+
+    manajer = at.session_state["manajer"]
+    tugas = next(x for x in manajer.semua() if not x.selesai)
+    dialog = AppTest.from_function(uji, args=(tugas.id,), default_timeout=20)
+    dialog.session_state["manajer"] = manajer
+    dialog.run()
+    assert not dialog.exception
+    next(b for b in dialog.button if b.label == label).click().run()
+    if label == "Selesai":
+        assert manajer.cari(tugas.id).selesai
+    else:
+        assert dialog.session_state["edit_dari_rincian"] == tugas.id

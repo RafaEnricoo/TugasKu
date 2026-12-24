@@ -48,34 +48,54 @@ def navigasi() -> None:
 
 
 bulan_ini = [x for x in semua if (x.deadline.year, x.deadline.month) == (awal.year, awal.month)]
-t.kepala(f"{t.BULAN[awal.month - 1]} {awal.year}", f"{len(bulan_ini)} deadline bulan ini", navigasi)
+usai = sum(x.selesai for x in bulan_ini)
+if not bulan_ini:
+    kalimat = "Belum ada deadline bulan ini."
+elif usai == len(bulan_ini):
+    kalimat = f"{len(bulan_ini)} deadline, semuanya sudah selesai."
+else:
+    kalimat = f"{len(bulan_ini)} deadline, {usai} sudah selesai."
 
 warna = t.warna_matkul()
-
-
-# Urutan muncul menurut tanggal, untuk animasi masuk.
 tampil = list(calendar.Calendar().itermonthdates(awal.year, awal.month))
+# Urutan muncul menurut tanggal, untuk animasi masuk.
 urutan = {x.id: n for n, x in enumerate(x for x in semua if tampil[0] <= x.deadline <= tampil[-1])}
 
 
 def sel(tanggal: datetime.date) -> str:
     isi = [x for x in semua if x.deadline == tanggal]
     kelas = ["luar"] if tanggal.month != awal.month else []
-    kelas += ["kini"] if tanggal == kini else []
+    kelas += ["kini"] if tanggal == kini else ["lalu"] if tanggal < kini else []
     kelas += [] if isi else ["hampa"]
     tugas = "".join(
         f'<li class="{"usai" if x.selesai else "lewat" if x.terlambat(kini) else ""}" '
-        f'style="--w:{warna[x.matkul]};--n:{urutan[x.id]}" title="{escape(x.matkul)}: {escape(x.deskripsi)}">'
-        f"<b>{escape(x.matkul)}</b>{escape(x.deskripsi)}</li>"
+        f'style="--w:{warna[x.matkul]};--n:{urutan[x.id]}"><button data-tugas="{x.id}">'
+        f"<b>{escape(x.matkul)}</b><span>{escape(x.deskripsi)}</span></button></li>"
         for x in isi
     )
     return (
-        f'<div class="{" ".join(kelas)}"><time>{tanggal.day}<span> {t.HARI[tanggal.weekday()]}</span></time>'
+        f'<div class="{" ".join(kelas)}" data-tanggal="{tanggal.isoformat()}">'
+        f"<time>{tanggal.day}<span> {t.HARI[tanggal.weekday()]}</span></time>"
+        f'<button class="tambah" aria-label="Tambah tugas {t.tanggal_panjang(tanggal)}">+</button>'
         f"<ul>{tugas}</ul></div>"
     )
 
 
-hari = "".join(f"<b>{h}</b>" for h in t.HARI)
-isi = "".join(sel(x) for x in tampil)
-arah = st.session_state.pop("arah", "")
-st.html(f'<div class="tk-kal {arah}"><div class="tk-hari">{hari}</div><div class="tk-bulan">{isi}</div></div>')
+with st.container(key="papan-tulis"):
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.html(f"<h1>{t.BULAN[awal.month - 1]} {awal.year}</h1><p>{kalimat}</p>")
+        navigasi()
+    hari = "".join(f'<b class="{"kini" if n == kini.weekday() else ""}">{h}</b>' for n, h in enumerate(t.HARI))
+    isi = "".join(sel(x) for x in tampil)
+    arah = st.session_state.pop("arah", "")
+    st.html(f'<div class="tk-kal {arah}"><div class="tk-hari">{hari}</div><div class="tk-bulan">{isi}</div></div>')
+
+klik = t.komponen("kalender")(
+    key="klik-kalender", height=1, on_tugas_change=lambda: None, on_tanggal_change=lambda: None
+)
+if klik.tugas:
+    t.dialog_rincian(int(klik.tugas))
+elif klik.tanggal:
+    t.dialog_tambah(datetime.date.fromisoformat(klik.tanggal))
+elif id_edit := st.session_state.pop("edit_dari_rincian", None):
+    t.dialog_edit(manajer.cari(id_edit))
