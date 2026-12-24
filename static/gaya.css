@@ -1,5 +1,5 @@
 :root{--papan:#12382E;--papan2:#1D5042;--kapur:#F1F6F2;--kuning:#F7C437;--merah:#C4321F;--tinta:#14231E;--redup:#53655D;--garis:#CFDAD3;--tepi:clamp(1rem,2.500vw,2.500rem)}
-[data-testid="stMainBlockContainer"]{max-width:1760px;padding:5.250rem var(--tepi) 4rem}
+[data-testid="stMainBlockContainer"]{max-width:none;padding:5.250rem var(--tepi) 4rem}
 [data-testid="stHeader"]{background:#fff;border-bottom:1px solid var(--garis)}
 [data-testid="stToolbar"]{padding-left:var(--tepi);padding-right:var(--tepi)}
 [data-testid="stHeaderLogo"]{margin-left:-1rem}
@@ -23,7 +23,7 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 .tk-garis{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
 .tk-garis li{margin:0;text-align:center;color:#BFD5CA;display:flex;flex-direction:column}
 .tk-garis div{height:calc(var(--baris)*42px + 4px);display:flex;flex-direction:column-reverse;gap:4px;padding:0 3px 6px;border-bottom:2px solid #3E6F60;margin-bottom:8px}
-.tk-garis i{display:grid;align-content:center;height:38px;flex:none;border-radius:6px;padding:0 6px;font:600 .740rem/1.250 Onest,sans-serif;color:#fff;text-align:left;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.tk-garis i{display:grid;align-content:center;height:38px;flex:none;border-radius:6px;padding:0 5px;letter-spacing:-.015em;font:600 .720rem/1.250 Onest,sans-serif;color:#fff;text-align:left;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .stHtml .tk-legenda{margin-top:1.100rem}
 .tk-garis b{font:700 1.250rem/1 Bricolage,sans-serif;color:var(--kapur)}
 .tk-garis span{font-size:.800rem;margin-top:4px}
@@ -88,7 +88,7 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 [class*="st-key-grafik-"] h2{font-size:1.200rem;padding:0;margin:0}
 [class*="st-key-grafik-"] p{color:var(--redup);font-size:.900rem;margin:.200rem 0 0}
 
-@media (max-width:1100px){
+@media (max-width:1320px){
   .tk-garis em{display:none}
   .st-key-papan [data-testid="stColumn"]{min-width:calc(50% - 1rem)}
   .tk-garis i{font-size:0;padding:0;height:20px}.tk-garis div{height:calc(var(--baris)*24px + 4px)}
