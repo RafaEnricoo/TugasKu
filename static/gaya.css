@@ -392,8 +392,8 @@ body:has(.tk-salinan){user-select:none}
 @media (prefers-reduced-motion:reduce){[data-variant="segmented_control"]::before{transition:none!important;animation:none!important}}
 /* pilihan warna mata kuliah: kotak berwarna, namanya tetap terbaca oleh pembaca layar */
 .st-key-pilih-warna{min-height:9.600rem}
-.tk-warna{display:grid;gap:.600rem}
-.tk-warna .atas{display:flex;align-items:center;gap:1rem;font-size:.875rem;min-height:1.600rem}
+.tk-warna{display:grid;grid-template-columns:minmax(0,1fr);gap:.600rem}
+.tk-warna .atas{display:flex;align-items:center;gap:clamp(.400rem,2.500vw,1rem);font-size:.875rem;min-height:1.600rem}
 .tk-warna .contoh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--w);color:var(--t);font-size:.800rem;font-weight:600;line-height:1.600rem;padding:0 .800rem;border-radius:7px;transition:background-color .12s}
 .tk-warna .kotak{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.450rem}
 .tk-warna button{cursor:pointer;border:0;font:550 .875rem Onest,sans-serif}
@@ -634,3 +634,20 @@ html:not(.tk-pembuka-selesai) .tk-peraga *{animation:none}html:not(.tk-pembuka-s
 @media (prefers-reduced-motion:reduce){
   .tk-peraga *{animation:none!important}.tk-ketik i{display:none}.tk-peraga .tk-jalan{transform:translate(var(--k3),0)}.tk-jalan p span{background-size:100% 85%}
 }
+
+/* tablet tegak: kolom yang terlalu sempit dipindah ke baris sendiri */
+@media (min-width:641px) and (max-width:1000px){
+  [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] .st-key-fokus-langkah),[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] .st-key-profil-diri),.st-key-kepala-papan [data-testid="stHorizontalBlock"]{flex-wrap:wrap}
+  [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] .st-key-fokus-langkah)>[data-testid="stColumn"]{flex:1 1 40%;min-width:0}
+  [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] .st-key-fokus-langkah)>[data-testid="stColumn"]:first-child,[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] .st-key-profil-diri)>[data-testid="stColumn"],.st-key-kepala-papan [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child{flex:1 1 100%}
+  .st-key-kepala-papan [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:not(:first-child){flex:1 1 28%;min-width:0}
+}
+@media (min-width:701px) and (max-width:1000px){
+  .tk-riwayat{grid-template-columns:3.500rem minmax(0,1fr);gap:.150rem .900rem}.tk-riwayat time{grid-row:1/3}
+  .tk-riwayat div{display:flex;flex-wrap:wrap;gap:.250rem 1rem}.tk-riwayat div span:empty{display:none}
+}
+.st-key-pilih-jenjang [role="radiogroup"]{flex-wrap:nowrap}.st-key-pilih-jenjang [data-variant="segmented_control"]{flex:1 1 auto;min-width:0;padding:.250rem clamp(.150rem,.700vw,.750rem)}
+/* kotak info grafik yang tersembunyi tidak boleh membuat halaman bisa digeser ke samping */
+[data-testid="stMain"]{overflow-x:hidden}
+@media (min-width:701px) and (max-width:1000px){.tk-bulan li span{display:block;overflow-wrap:normal;white-space:nowrap;text-overflow:ellipsis}}
+.tk-minggu li:last-child .tk-rincian{left:auto;right:0;transform:translateY(6px)}.tk-minggu li:last-child:is(:hover,:focus-visible) .tk-rincian{transform:none}
