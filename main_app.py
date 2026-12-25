@@ -11,7 +11,7 @@ tampilan.pasang_gaya()
 
 menu = [
     st.Page("halaman/hari_ini.py", title="Hari ini", icon=":material/today:", default=True),
-    st.Page("halaman/papan.py", title="Papan tugas", icon=":material/view_kanban:"),
+    st.Page("halaman/papan.py", title="Papan", icon=":material/view_kanban:"),
     st.Page("halaman/kalender.py", title="Kalender", icon=":material/calendar_month:"),
     st.Page("halaman/fokus.py", title="Fokus", icon=":material/timer:"),
     st.Page("halaman/riwayat.py", title="Riwayat", icon=":material/history:"),

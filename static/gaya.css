@@ -494,15 +494,20 @@ body:has(.tk-salinan){user-select:none}
   .tk-bulan>.hampa:not(.kini),.tk-bulan>.luar{display:none}
   .tk-bulan time{padding:0 .500rem 0 0}.tk-bulan .kini time{padding:0 .500rem}.tk-bulan time span{display:inline}
 }
-@media (max-width:1320px) and (min-width:1001px){
-  [data-testid="stTopNavLink"],.tk-tab-aktif .tk-label{padding:0 .650rem}[data-testid="stTopNavLink"] span:has([data-testid="stIconMaterial"]),.tk-label span:has([data-testid="stIconMaterial"]){display:none}
+/* iPad mendatar: tab dengan ikon, dirapatkan supaya muat bersama timer di bilah yang sama */
+@media (min-width:1024px) and (max-width:1320px){[data-testid="stTopNavLink"],.tk-tab-aktif .tk-label{padding:0 .650rem}}
+@media (min-width:1024px) and (max-width:1240px){
+  [data-testid="stTopNavLink"],.tk-tab-aktif .tk-label{padding:0 .400rem;gap:.300rem}
+  [data-testid="stTopNavLink"] p,.tk-label p{font-size:.950rem}
+  [data-testid="stTopNavLink"] [data-testid="stIconMaterial"],.tk-label [data-testid="stIconMaterial"]{font-size:1.100rem}
 }
+@media (min-width:1024px) and (max-width:1100px){[data-testid="stTopNavLink"],.tk-tab-aktif .tk-label{padding:0 .350rem}[data-testid="stTopNavLink"] p,.tk-label p{font-size:.900rem}[data-testid="stTopNavLink"][href$="/"] p::after,.tk-label.awal p::after{margin-left:.300rem;min-width:1.100rem;line-height:1.100rem}}
 /* tombol tambah tinggal ikon di HP, atau saat timer ikut tampil di bilah yang sempit */
 @media (max-width:700px){.st-key-tambah-atas button [data-testid="stMarkdownContainer"],.st-key-tambah-atas button span:has(>[data-testid="stMarkdownContainer"]){display:none}.st-key-tambah-atas button,.st-key-tambah-atas button *{gap:0;margin-left:0;margin-right:0}.st-key-tambah-atas button{width:3rem;padding:0;justify-content:center}}
-@media (min-width:1001px) and (max-width:1120px){.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button [data-testid="stMarkdownContainer"],.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button span:has(>[data-testid="stMarkdownContainer"]){display:none}.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button,.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button *{gap:0;margin-left:0;margin-right:0}.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button{width:3rem;padding:0;justify-content:center}}
+@media (min-width:1024px) and (max-width:1240px){.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button [data-testid="stMarkdownContainer"],.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button span:has(>[data-testid="stMarkdownContainer"]){display:none}.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button,.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button *{gap:0;margin-left:0;margin-right:0}.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button{width:3rem;padding:0;justify-content:center}}
 /* Tablet tegak dan HP: tab pindah ke baris kedua di bawah logo. Tidak ditaruh di dasar layar,
    karena di sana Streamlit Cloud menempelkan logonya dan menutupi menu paling kanan. */
-@media (max-width:1000px){
+@media (max-width:1023px){
   :root{--baris-tab:2.900rem}
   [data-testid="stMain"]::-webkit-scrollbar-track{margin-top:7rem}
   [data-testid="stTopNav"],.tk-tab-aktif{display:none!important}
@@ -639,13 +644,13 @@ html:not(.tk-pembuka-selesai) .tk-peraga *{animation:none}html:not(.tk-pembuka-s
   .tk-peraga{--sela:.900rem}.tk-peraga article{padding:.750rem}.tk-peraga small{left:.750rem;right:.750rem;font-size:.800rem}
   .stHtml .tk-peraga article p{font-size:1rem}.tk-lajur h2{font-size:1.200rem}
 }
-@media (max-width:1000px){
+@media (max-width:1023px){
   .st-key-pintu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   .st-key-pintu-masuk{padding:3rem var(--tepi)}.st-key-pintu-masuk>*{max-width:none}.st-key-pintu-masuk img{margin-bottom:2rem}
   .st-key-pintu-masuk h1{font-size:clamp(1.900rem,5.500vw,3rem)}.st-key-pintu-masuk .stHtml p{max-width:36rem}
   .st-key-pintu-peraga{padding:2.500rem var(--tepi) 4rem}
 }
-@media (min-width:701px) and (max-width:1000px){.st-key-pintu-tombol{flex-direction:row!important}.st-key-pintu-tombol>*{flex:1 1 0!important;width:auto!important}}
+@media (min-width:701px) and (max-width:1023px){.st-key-pintu-tombol{flex-direction:row!important}.st-key-pintu-tombol>*{flex:1 1 0!important;width:auto!important}}
 @media (max-width:700px){
   .tk-peraga{--sela:.500rem}
   .tk-lajur h2{font-size:clamp(.800rem,3.700vw,1.200rem);--atas:2.100rem}.tk-lajur{--atas:2.100rem}
@@ -706,5 +711,5 @@ html:not(.tk-pembuka-selesai) .tk-peraga *{animation:none}html:not(.tk-pembuka-s
 @media (max-width:640px){.tk-timer-tengah{margin-top:1.500rem}}
 @media (max-width:420px){.tk-timer.habis :is(.tuntas,.akhiri){font-size:.825rem;gap:.200rem;padding:0 .250rem}}
 @media (max-width:359px){.st-key-menu-hp{padding:0 .150rem}}
-@media (max-width:1000px){[data-testid="stToastContainer"]{top:calc(3.750rem + var(--baris-tab) + .600rem)!important}}
+@media (max-width:1023px){[data-testid="stToastContainer"]{top:calc(3.750rem + var(--baris-tab) + .600rem)!important}}
 @media (max-width:359px){.stHtml .tk-peraga article p{font-size:.750rem}.tk-peraga article{padding:.500rem}.tk-peraga small{left:.500rem;right:.500rem}}

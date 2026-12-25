@@ -24,7 +24,7 @@
 /* Hari ini dan Papan tugas: garis kolom ditarik, lalu kartunya dibagikan */
 [class*="st-key-hal-"] .st-key-papan-tulis h1{animation:masuk-kanan .5s cubic-bezier(.2,.8,.3,1) backwards}
 [class*="st-key-hal-"] .tk-kolom{border-bottom-color:transparent;background:linear-gradient(var(--tinta),var(--tinta)) 0 100%/100% 2px no-repeat border-box;animation:masuk-garis .5s cubic-bezier(.3,.7,.2,1) calc(var(--k,0)*80ms) backwards}
-.st-key-hal-hari-ini [class*="st-key-kartu-"],.st-key-hal-papan-tugas [class*="st-key-kartu-"]{animation:masuk-kartu .5s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*80ms + var(--m,0)*70ms + 100ms) backwards}
+.st-key-hal-hari-ini [class*="st-key-kartu-"],.st-key-hal-papan [class*="st-key-kartu-"]{animation:masuk-kartu .5s cubic-bezier(.2,.8,.3,1) calc(var(--k,0)*80ms + var(--m,0)*70ms + 100ms) backwards}
 
 /* Kalender: tugas muncul urut tanggal */
 .st-key-hal-kalender .tk-kal{animation:masuk-pudar .35s ease-out backwards}
