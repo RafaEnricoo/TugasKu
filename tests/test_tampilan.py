@@ -145,7 +145,7 @@ def test_riwayat_dan_ringkasan_saat_semua_selesai(aplikasi):
     # Tugas berulang melahirkan tugas baru, jadi sisanya dihapus.
     for tugas in [x for x in manajer.semua() if not x.selesai]:
         manajer.hapus(tugas.id)
-    for halaman, teks in (("halaman/riwayat.py", "Terakhir selesai"), ("halaman/ringkasan.py", "Semua tugas selesai.")):
+    for halaman, teks in (("halaman/riwayat.py", "Terakhir selesai"), ("halaman/ringkasan.py", "Yeay, semua tugas selesai!")):
         at.switch_page(halaman).run()
         assert not at.exception, halaman
         assert any(teks in x.proto.body for x in at.get("html")), halaman

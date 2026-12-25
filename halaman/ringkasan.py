@@ -32,13 +32,13 @@ sesi = [s for s in manajer.sesi_fokus(senin_ini - 3 * PEKAN) if s.tanggal <= kin
 
 per_minggu = Counter(max(senin(x.deadline), senin_ini) for x in aktif)
 if not semua:
-    kalimat = "Grafiknya mulai terisi setelah kamu mencatat tugas."
+    kalimat = "Grafiknya masih kosong, nih! Catat tugas dulu, nanti terisi sendiri."
 elif per_minggu:
     padat = min(per_minggu, key=lambda d: (-per_minggu[d], d))
     kapan = "minggu ini" if padat == senin_ini else f"minggu {t.tanggal_pendek(padat)}"
     kalimat = f"Paling padat {kapan}: {per_minggu[padat]} tugas harus selesai."
 else:
-    kalimat = "Semua tugas selesai."
+    kalimat = "Yeay, semua tugas selesai!"
 
 
 def tahap() -> str:

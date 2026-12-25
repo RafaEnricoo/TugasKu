@@ -22,7 +22,7 @@ if not selesai:
         rentang = [kini - datetime.timedelta(days=n) for n in range(HARI_TAMPIL - 1, -1, -1)]
         st.html(t.garis_hari({d: [] for d in rentang}, {}, "Tugas selesai 14 hari terakhir"))
     belum = len(manajer.semua())
-    ajakan = f"{belum} tugas menunggu diselesaikan." if belum else "Mulai dengan mencatat satu tugas."
+    ajakan = f"Masih ada {belum} tugas yang menunggu, nih. Yuk, selesaikan satu!" if belum else "Yuk, mulai dari mencatat satu tugas!"
     with st.container(key="riwayat-kosong", horizontal=True, vertical_alignment="center"):
         st.html(f"<h2>Belum ada yang selesai</h2><p>{ajakan}</p>")
         if belum:

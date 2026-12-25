@@ -20,15 +20,15 @@ dekat = [x for x in aktif if 0 <= x.sisa_hari(kini) <= 1]
 terlihat = [x for x in semua if not x.selesai or x.id == st.session_state.sorot]
 
 if not semua:
-    kalimat = "Papanmu masih kosong. Tulis tugas pertamamu dalam satu kalimat."
+    kalimat = "Papanmu masih kosong, nih! Yuk, tulis tugas pertamamu."
 elif terlambat:
-    kalimat = f"{len(terlambat)} tugas terlambat. Mulai dari {terlambat[0].matkul}."
+    kalimat = f"Ada {len(terlambat)} tugas yang terlambat, nih. Kejar {terlambat[0].matkul} dulu, yuk!"
 elif dekat:
-    kalimat = f"{len(dekat)} tugas untuk hari ini dan besok."
+    kalimat = f"Ada {len(dekat)} tugas buat hari ini dan besok. Yuk, cicil sekarang!"
 elif aktif:
-    kalimat = f"Aman. Deadline terdekat {t.tanggal_panjang(aktif[0].deadline)}."
+    kalimat = f"Masih aman, nih! Deadline terdekat {t.tanggal_panjang(aktif[0].deadline)}."
 else:
-    kalimat = "Semua tugas selesai."
+    kalimat = "Yeay, semua tugas selesai! Waktunya istirahat."
 
 
 def rentang_hari(awal: int, akhir: int) -> list:
@@ -65,7 +65,7 @@ with st.container(key="papan-tulis"):
         st.text_input(
             "Tulis cepat",
             key="kalimat",
-            placeholder=f"Tulis cepat, contoh: {manajer.profil().isi.contoh[0]}",
+            placeholder=f"Ada tugas apa? Contoh: {manajer.profil().isi.contoh[0]}",
             label_visibility="collapsed",
         )
         st.form_submit_button(
@@ -86,7 +86,7 @@ if st.session_state.pop("buka_formulir", False):
     t.dialog_tambah()
 
 if semua:
-    hampa = ["Tidak ada yang terlambat.", "Tidak ada deadline sampai besok.", "Tidak ada deadline lain sepekan ini.", "Belum ada tugas untuk nanti."]
+    hampa = ["Tidak ada yang terlambat. Pertahankan!", "Aman sampai besok.", "Tidak ada deadline lain, masih longgar.", "Belum ada tugas untuk nanti."]
 else:
     hampa = [
         "Tugas yang lewat deadline-nya pindah ke sini.",

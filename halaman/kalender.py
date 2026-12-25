@@ -53,9 +53,9 @@ usai = sum(x.selesai for x in bulan_ini)
 if not semua:
     kalimat = "Klik sebuah tanggal untuk mencatat deadline di hari itu."
 elif not bulan_ini:
-    kalimat = "Belum ada deadline bulan ini."
+    kalimat = "Belum ada deadline bulan ini, nih. Masih longgar!"
 elif usai == len(bulan_ini):
-    kalimat = f"{len(bulan_ini)} deadline, semuanya sudah selesai."
+    kalimat = f"{len(bulan_ini)} deadline, semuanya sudah selesai. Mantap!"
 else:
     kalimat = f"{len(bulan_ini)} deadline, {usai} sudah selesai."
 
