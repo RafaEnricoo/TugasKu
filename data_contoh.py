@@ -72,14 +72,16 @@ SESI = [
 
 
 def isi_data_contoh(manajer: ManajerTugas, hari_ini: datetime.date) -> int:
-    id_tugas = {}
+    tugas = {}
     for matkul, deskripsi, selisih, prioritas, status in CONTOH:
         deadline = hari_ini + datetime.timedelta(days=selisih)
         isian = dict(TAMBAHAN.get(deskripsi, {}))
         isian["langkah"] = [Langkah(*x) for x in isian.get("langkah", [])]
         if deskripsi in SELISIH_SELESAI:
             isian["selesai_pada"] = deadline + datetime.timedelta(days=SELISIH_SELESAI[deskripsi])
-        id_tugas[deskripsi] = manajer.tambah(Tugas(matkul, deskripsi, deadline, prioritas, status, **isian)).id
-    for deskripsi, lalu, menit in SESI:
-        manajer.catat_fokus(id_tugas[deskripsi], menit, hari_ini - datetime.timedelta(days=lalu))
+        tugas[deskripsi] = Tugas(matkul, deskripsi, deadline, prioritas, status, **isian)
+    manajer.tambah_banyak(list(tugas.values()))
+    manajer.catat_banyak_fokus(
+        [(tugas[deskripsi].id, menit, hari_ini - datetime.timedelta(days=lalu)) for deskripsi, lalu, menit in SESI]
+    )
     return len(CONTOH)

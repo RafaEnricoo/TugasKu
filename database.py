@@ -1,4 +1,7 @@
-"""Kelas Database: satu-satunya bagian yang berbicara langsung dengan SQLite."""
+"""Kelas Database: satu-satunya bagian yang berbicara langsung dengan SQLite.
+
+Versi online-nya ada di database_online.py.
+"""
 
 import sqlite3
 from contextlib import closing
@@ -67,7 +70,7 @@ class Database:
     def _siapkan(self) -> None:
         self.jalankan_semua([(sql, ()) for sql in TABEL])
         for tabel, kolom in KOLOM_TAMBAHAN.items():
-            ada = {baris["name"] for baris in self.ambil(f"PRAGMA table_info({tabel})")}
+            ada = {baris["name"] for baris in self.ambil_semua([(f"PRAGMA table_info({tabel})", ())])[0]}
             self.jalankan_semua(
                 [(f"ALTER TABLE {tabel} ADD COLUMN {k} {jenis}", ()) for k, jenis in kolom.items() if k not in ada]
             )
@@ -78,10 +81,15 @@ class Database:
         koneksi.execute("PRAGMA foreign_keys = ON")
         return koneksi
 
-    def jalankan(self, sql: str, nilai: tuple = ()) -> sqlite3.Cursor:
-        """Untuk INSERT, UPDATE, dan DELETE. Dibatalkan otomatis jika gagal."""
+    def jalankan(self, sql: str, nilai: tuple = ()) -> int:
+        """Untuk UPDATE dan DELETE. Mengembalikan jumlah baris yang berubah."""
         with closing(self._koneksi()) as koneksi, koneksi:
-            return koneksi.execute(sql, nilai)
+            return koneksi.execute(sql, nilai).rowcount
+
+    def sisipkan(self, sql: str, daftar_nilai: list[tuple]) -> list[int]:
+        """INSERT beberapa baris dalam satu transaksi. Mengembalikan id baru tiap baris."""
+        with closing(self._koneksi()) as koneksi, koneksi:
+            return [koneksi.execute(sql, nilai).lastrowid for nilai in daftar_nilai]
 
     def jalankan_semua(self, perintah: list[tuple[str, tuple]]) -> None:
         """Beberapa perintah dalam satu transaksi: semuanya berhasil atau semuanya batal."""
@@ -89,7 +97,7 @@ class Database:
             for sql, nilai in perintah:
                 koneksi.execute(sql, nilai)
 
-    def ambil(self, sql: str, nilai: tuple = ()) -> list[sqlite3.Row]:
-        """Untuk SELECT."""
+    def ambil_semua(self, perintah: list[tuple[str, tuple]]) -> list[list]:
+        """Beberapa SELECT sekaligus. Hasilnya berurutan sesuai perintahnya."""
         with closing(self._koneksi()) as koneksi:
-            return koneksi.execute(sql, nilai).fetchall()
+            return [koneksi.execute(sql, nilai).fetchall() for sql, nilai in perintah]
