@@ -169,8 +169,18 @@ class ManajerTugas:
         return self.ubah_status(id_tugas, STATUS_SELESAI)
 
     def hapus(self, id_tugas: int) -> bool:
-        berubah = self._ubah_data("DELETE FROM tugas WHERE id = ? AND pemilik = ?", (id_tugas, self._pemilik))
-        return berubah > 0
+        """Hapus tugas beserta catatan waktu belajarnya."""
+        if self.cari(id_tugas) is None:
+            return False
+        milik = (id_tugas, self._pemilik)
+        self.segarkan()
+        self._db.jalankan_semua(
+            [
+                ("DELETE FROM fokus WHERE id_tugas = ? AND pemilik = ?", milik),
+                ("DELETE FROM tugas WHERE id = ? AND pemilik = ?", milik),
+            ]
+        )
+        return True
 
     def cari(self, id_tugas: int) -> Tugas | None:
         return next((t for t in self.semua() if t.id == id_tugas), None)

@@ -85,7 +85,7 @@ def test_fokus(manajer):
     assert not manajer.catat_fokus(tugas.id, 9999, KINI)
     assert not manajer.catat_fokus(99, 25, KINI)
     manajer.hapus(tugas.id)
-    assert [(s.matkul, s.menit, s.id_tugas) for s in manajer.sesi_fokus(KINI)] == [("A", 25, None)]
+    assert manajer.sesi_fokus(KINI) == []
     assert manajer.sesi_fokus(KINI + datetime.timedelta(days=1)) == []
 
 
@@ -138,3 +138,11 @@ def test_riwayat_database_lama(manajer):
     assert manajer.riwayat()[0].selisih_selesai is None
     manajer.ubah(manajer.cari(tugas.id))
     assert manajer.cari(tugas.id).selesai_pada is None
+
+
+def test_hapus_tugas_membawa_catatan_belajarnya(manajer):
+    satu, dua = (manajer.tambah(Tugas("Statistika", nama, KINI)) for nama in ("Satu", "Dua"))
+    manajer.catat_fokus(satu.id, 25, KINI)
+    manajer.catat_fokus(dua.id, 50, KINI)
+    assert manajer.hapus(satu.id) and not manajer.hapus(satu.id)
+    assert [x.menit for x in manajer.sesi_fokus(KINI)] == [50]
