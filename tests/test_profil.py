@@ -21,7 +21,18 @@ def test_jenjang(manajer):
         with pytest.raises(ValueError):
             manajer.simpan_profil(jenjang, tingkat)
     for isi in JENJANG.values():
-        assert len(set(isi.mapel)) == len(isi.mapel) and len(isi.contoh) == 3
+        assert len(isi.contoh) == 3
+        for tingkat in (0, *isi.tingkat):
+            nama = sum(isi.pilihan_mapel(tingkat).values(), [])
+            assert len(set(nama)) == len(nama) and bool(nama) == bool(isi.mapel)
+
+
+def test_mapel_mengikuti_kelas():
+    assert "IPAS" not in JENJANG["SD"].pilihan_mapel(2)["Wajib"]
+    assert "IPAS" in JENJANG["SD"].pilihan_mapel(3)["Wajib"]
+    assert "Fisika" in JENJANG["SMA"].pilihan_mapel(10)["Wajib"]
+    assert "Fisika" in JENJANG["SMA"].pilihan_mapel(11)["Pilihan"]
+    assert "Praktik Kerja Lapangan" in JENJANG["SMK"].pilihan_mapel(13)["Wajib"]
 
 
 def test_daftar_dan_hapus(manajer):

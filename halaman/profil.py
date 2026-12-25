@@ -5,7 +5,7 @@ import streamlit as st
 
 import akun
 import tampilan as t
-from jenjang import JENJANG
+from jenjang import JENJANG, WAJIB
 from manajer_tugas import MAKS_DATA_DIRI
 from warna import gaya_warna
 
@@ -109,6 +109,14 @@ def baris(nama: str, diarsipkan: bool = False) -> None:
             st.button("", icon=":material/delete:", help="Hapus", key=f"buang-{nama}", on_click=hapus, args=(nama,))
 
 
+def tombol_mapel(daftar: list[str], kelompok: str = "") -> None:
+    """Mata pelajaran siap klik yang belum ada di daftar."""
+    if daftar:
+        with st.container(key=f"mapel {kelompok}".strip(), horizontal=True, gap="xsmall"):
+            for m in daftar:
+                st.button(m, icon=":material/add:", key=f"mapel-{m}", on_click=daftarkan, args=(m,))
+
+
 nama_akun, _ = t.nama_akun()
 judul = nama_akun or ("Akunmu" if akun.sudah_masuk() else "Mode coba" if akun.sedang_coba() else "Profil")
 keterangan = escape(profil.ringkas) if profil.diatur else ""
@@ -133,10 +141,10 @@ with kiri, st.container(key="profil-diri"):
         "Jenjang", list(JENJANG), default=profil.jenjang, key="pilih-jenjang", required=True,
         on_change=ganti_jenjang, width="stretch",
     )  # fmt: skip
-    if jenjang.berjurusan:
+    if jenjang.contoh_jurusan:
         st.text_input(
             "Jurusan (opsional)", value=profil.jurusan, key="isi-jurusan", max_chars=MAKS_DATA_DIRI["jurusan"],
-            placeholder="Contoh: Teknik Informatika" if not jenjang.mapel else "Contoh: IPA atau TKJ",
+            placeholder=f"Contoh: {jenjang.contoh_jurusan}",
             on_change=simpan_diri, args=("jurusan",),
         )  # fmt: skip
     st.selectbox(
@@ -162,10 +170,14 @@ with kanan, st.container(key="profil-matkul"):
     if galat := st.session_state.pop("galat_matkul", None):
         st.html(f'<p class="tk-galat-kertas" role="alert">{escape(galat)}</p>')
     sudah = {m.casefold() for m in aktif}
-    if pilihan := [m for m in jenjang.mapel if m.casefold() not in sudah]:
-        with st.container(key="mapel", horizontal=True, gap="xsmall"):
-            for m in pilihan:
-                st.button(m, icon=":material/add:", key=f"mapel-{m}", on_click=daftarkan, args=(m,))
+    pilihan = {k: [m for m in isi if m.casefold() not in sudah] for k, isi in jenjang.pilihan_mapel(profil.tingkat).items()}
+    tombol_mapel(pilihan.pop(WAJIB, []))
+    if any(pilihan.values()):
+        with st.expander("Mata pelajaran lainnya", key=f"mapel-lain-{profil.jenjang}"):
+            for kelompok, isi in pilihan.items():
+                if isi:
+                    st.html(f"<h3>{kelompok}</h3>")
+                    tombol_mapel(isi, kelompok)
     with st.container(key="daftar-matkul", gap=None):
         for nama in aktif:
             baris(nama)
