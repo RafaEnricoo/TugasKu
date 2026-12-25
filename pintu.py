@@ -30,7 +30,7 @@ def tampilkan() -> None:
             st.html(
                 '<img src="app/static/logo-terang.svg" alt="TugasKu" width="201" height="62">'
                 "<h1>Ketik tugasnya,<br>langsung masuk papan.</h1>"
-                "<p>Catat tugas kuliah dalam satu kalimat, lihat yang paling dekat deadline-nya, lalu kerjakan sampai selesai.</p>"
+                "<p>Catat tugas sekolah atau kuliah dalam satu kalimat, lihat yang paling dekat deadline-nya, lalu kerjakan sampai selesai.</p>"
             )
             with st.container(key="pintu-tombol", gap="small"):
                 if st.button("Masuk dengan Google", key="masuk-google", width="stretch"):

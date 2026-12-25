@@ -99,7 +99,7 @@ def per_matkul() -> str:
             f'<div><div class="batang" style="width:{100 * jumlah[m] / paling:.1f}%">{bagian}</div></div>'
             f"<span>{usai[m]} dari {jumlah[m]}</span><span>{f'{menit[m]} menit' if menit[m] else '–'}</span></li>"
         )
-    kepala = "<li><b>Mata kuliah</b><div></div><span>Selesai</span><span>Belajar</span></li>"
+    kepala = f"<li><b>{t.sebutan().capitalize()}</b><div></div><span>Selesai</span><span>Belajar</span></li>"
     return f'<ul class="tk-matkul">{kepala}{baris}</ul>'
 
 
@@ -156,7 +156,7 @@ kiri, kanan = st.columns(2, gap="medium")
 with kiri, st.container(key="grafik-minggu", height="stretch"):
     st.html(judul("Beban per minggu", "Jumlah deadline, dihitung mulai Senin") + (beban() if semua else bentuk("tegak", [35, 60, 90, 50, 25], "Kelihatan minggu mana yang paling padat.")))
 with kanan, st.container(key="grafik-matkul", height="stretch"):
-    st.html(judul("Per mata kuliah", "Sisa terbanyak di atas, waktu belajar 4 minggu terakhir") + (per_matkul() if semua else bentuk("datar", [90, 65, 45, 25], "Kelihatan mata kuliah mana yang sisanya paling banyak.")))
+    st.html(judul(f"Per {t.sebutan()}", "Sisa terbanyak di atas, waktu belajar 4 minggu terakhir") + (per_matkul() if semua else bentuk("datar", [90, 65, 45, 25], f"Kelihatan {t.sebutan()} mana yang sisanya paling banyak.")))
 
 kiri, kanan = st.columns(2, gap="medium")
 with kiri, st.container(key="grafik-fokus", height="stretch"):

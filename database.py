@@ -43,6 +43,13 @@ TABEL = [
         PRIMARY KEY (pemilik, nama)
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS profil (
+        pemilik TEXT PRIMARY KEY,
+        jenjang TEXT NOT NULL,
+        tingkat INTEGER NOT NULL DEFAULT 0
+    )
+    """,
 ]
 
 # Kolom yang ditambahkan belakangan. Database lama dilengkapi otomatis saat dibuka.
@@ -57,6 +64,13 @@ KOLOM_TAMBAHAN = {
         "pemilik": PEMILIK,
     },
     "fokus": {"pemilik": PEMILIK},
+    "matkul": {
+        # terdaftar: ditambahkan lewat Profil, jadi tetap ada walau belum punya tugas.
+        "terdaftar": "INTEGER NOT NULL DEFAULT 0",
+        "arsip": "INTEGER NOT NULL DEFAULT 0",
+        # Kapan mata kuliah itu diambil, misalnya "Semester 3". Diisi saat diarsipkan.
+        "masa": "TEXT NOT NULL DEFAULT ''",
+    },
 }
 
 

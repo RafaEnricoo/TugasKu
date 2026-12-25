@@ -59,7 +59,7 @@ kata = cari.text_input(
     "Cari", placeholder="Cari di riwayat", icon=":material/search:", label_visibility="collapsed", key="cari-riwayat"
 )
 pilihan = [m for m in warna if any(x.matkul == m for x in selesai)]
-pilih = matkul.multiselect("Mata kuliah", pilihan, placeholder="Semua mata kuliah", label_visibility="collapsed")
+pilih = matkul.multiselect(t.sebutan().capitalize(), pilihan, placeholder=f"Semua {t.sebutan()}", label_visibility="collapsed")
 cocok = {x.id for x in manajer.saring(kata, pilih)}
 hasil = [x for x in selesai if x.id in cocok]
 

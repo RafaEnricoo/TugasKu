@@ -7,11 +7,6 @@ import tampilan as t
 from konfigurasi import hari_ini
 
 HARI_TAMPIL = 14
-CONTOH_KALIMAT = [
-    "Laporan jobsheet 1 #PBO jumat !tinggi",
-    "Kuis bab 3 #Statistika besok",
-    "Presentasi #Bahasa-Inggris 5 hari lagi",
-]
 
 manajer = t.ambil_manajer()
 semua = manajer.semua()
@@ -44,7 +39,7 @@ def contoh_kalimat() -> None:
     """Contoh yang bisa diklik untuk mengisi kotak tulis cepat, sampai ada tugas pertama."""
     with st.container(key="contoh", horizontal=True, vertical_alignment="center", gap="small"):
         st.html("<p>Klik untuk mencoba:</p>", width="content")
-        for n, contoh in enumerate(CONTOH_KALIMAT):
+        for n, contoh in enumerate(manajer.profil().isi.contoh):
             st.button(contoh, key=f"contoh-{n}", on_click=st.session_state.update, kwargs={"kalimat": contoh})
         st.button("Isi data contoh", icon=":material/dataset:", key="isi-contoh", type="tertiary", on_click=t.isi_contoh)
 
@@ -70,7 +65,7 @@ with st.container(key="papan-tulis"):
         st.text_input(
             "Tulis cepat",
             key="kalimat",
-            placeholder="Tulis cepat, contoh: Laporan jobsheet 6 #PBO senin !tinggi",
+            placeholder=f"Tulis cepat, contoh: {manajer.profil().isi.contoh[0]}",
             label_visibility="collapsed",
         )
         st.form_submit_button(
@@ -80,6 +75,9 @@ with st.container(key="papan-tulis"):
         st.html(f'<p class="tk-galat" role="alert">{escape(galat)}</p>')
     if not semua:
         contoh_kalimat()
+        if not manajer.profil().diatur:
+            with st.container(key="ajak-profil"):
+                st.page_link("halaman/profil.py", label="Masih sekolah? Atur jenjangmu di Profil", icon=":material/person:")
     rentang = [kini + datetime.timedelta(days=i) for i in range(HARI_TAMPIL)]
     per_hari = {d: [x for x in aktif if x.deadline == d] for d in rentang}
     st.html(t.garis_hari(per_hari, warna, "Deadline 14 hari ke depan"))

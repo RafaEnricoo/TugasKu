@@ -78,12 +78,12 @@ export default function ({ data, parentElement, setStateValue }) {
 
   function gambar() {
     const matkul = matkulKini()
-    const pindah = data.matkul && matkul && matkul !== data.matkul && !akar.disentuh
+    const pindah = !data.tetap && data.matkul && matkul && matkul !== data.matkul && !akar.disentuh
     const pilihan = pindah ? '' : akar.pilihan
     const warna = pilihan || otomatis(matkul)
     akar.style.setProperty('--w', warna)
     akar.style.setProperty('--t', kontrasPutih(warna) >= 3 ? '#fff' : '#14231E')
-    cari('.contoh').textContent = matkul || 'Mata kuliah'
+    cari('.contoh').textContent = matkul || data.sebutan
     akar.querySelectorAll('[data-warna]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.warna === pilihan))
     cari('.otomatis').setAttribute('aria-pressed', !pilihan)
     bidang.classList.toggle('dipakai', Boolean(pilihan) && !(pilihan in data.palet))

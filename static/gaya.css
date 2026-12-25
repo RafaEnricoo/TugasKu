@@ -107,8 +107,8 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 [class*="st-key-lanjut-"] button:hover,[class*="st-key-buka-"] button:hover{background:#D3E1D9!important}
 [class*="st-key-selesai-"] button:hover{background:var(--papan)!important;color:#fff!important}
 [class*="st-key-hapus-"] button:hover{background:#F8E1DD!important;color:var(--merah)!important}
-.st-key-yakin-hapus button{background:var(--merah);border-color:var(--merah)}
-.st-key-yakin-hapus button:hover{background:#A92917;border-color:#A92917}
+:is(.st-key-yakin-hapus,.st-key-yakin-keluar) button{background:var(--merah);border-color:var(--merah)}
+:is(.st-key-yakin-hapus,.st-key-yakin-keluar) button:hover{background:#A92917;border-color:#A92917}
 
 /* sebelum ada tugas: bentuk tiap halaman tetap terlihat, isinya garis putus-putus */
 .stHtml .tk-bayang{display:grid;place-items:center;min-height:8rem;margin:.500rem 0 0;padding:1rem 1.250rem;border:2px dashed #A9BDB2;border-radius:10px;color:var(--redup);text-align:center;text-wrap:balance}
@@ -395,8 +395,6 @@ body:has(.tk-salinan){user-select:none}
 [data-testid="stDialog"] [data-testid="InputInstructions"]{display:none}
 .tk-dihapus{border:1px solid var(--garis);border-left:5px solid var(--w);border-radius:0 10px 10px 0;padding:.700rem 1rem;background:color-mix(in srgb,var(--w) 7%,#fff)}
 .tk-dihapus b{font-size:.875rem;font-weight:650;color:var(--g)}.stHtml .tk-dihapus p{margin:.050rem 0;font-size:1.100rem;font-weight:600;overflow-wrap:anywhere}.tk-dihapus span{font-size:.875rem;color:var(--redup)}
-/* menu akun tidak ikut menggantung di atas konfirmasi keluar */
-body:has(.tk-tanya) [data-testid="stPopoverBody"]{visibility:hidden;animation:none}
 .stHtml .tk-tanya{margin:0;font-size:1.150rem;font-weight:600}.stHtml .tk-tanya+.tk-ingat{margin-top:.250rem}
 .stHtml .tk-ingat{margin:.900rem 0 .250rem;font-size:.950rem;color:var(--redup)}
 
@@ -504,6 +502,20 @@ body:has(.tk-tanya) [data-testid="stPopoverBody"]{visibility:hidden;animation:no
   .st-key-menu-hp [class*="st-key-hp-0"] p::after{position:absolute;top:.250rem;left:calc(50% + .300rem);margin:0}
 }
 @media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+
+/* profil */
+[class*="st-key-profil-"]{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:1.200rem 1.300rem}
+[class*="st-key-profil-"] h2{font-size:1.200rem;padding:0;margin:0}[class*="st-key-profil-"] h2+p{color:var(--redup);margin:.250rem 0 0}
+.st-key-profil-matkul h3{font-size:.950rem;padding:0;margin:.250rem 0 0}
+.st-key-daftar-matkul>*,[class*="st-key-daftar-arsip"]>*{border-top:1px solid var(--garis)}.st-key-daftar-matkul>:first-child,[class*="st-key-daftar-arsip"]>:first-child{border-top:0}
+[class*="st-key-matkul-"]{flex-wrap:nowrap!important;padding:.500rem 0}[class*="st-key-matkul-"]>:first-child{min-width:0;flex:1}[class*="st-key-matkul-"]>:not(:first-child){flex:none}
+[class*="st-key-matkul-"] button{border-color:transparent;background:none;color:var(--redup)}[class*="st-key-matkul-"] button:hover{background:var(--kertas);color:var(--tinta)}
+.tk-mk{padding-left:.900rem;border-left:5px solid var(--w);border-radius:3px 0 0 3px}.tk-mk b{display:block;font-weight:600;overflow-wrap:anywhere}.tk-mk span{font-size:.875rem;color:var(--redup)}
+.st-key-mapel button{min-height:2.250rem;padding:.200rem .700rem;border:1px dashed #A9BDB2;background:none}.st-key-mapel button:hover{border-style:solid;border-color:var(--hijau);background:#fff}
+.stHtml .tk-galat-kertas{margin:0;color:var(--merah);font-weight:550}
+.tk-label-matkul{display:flex;flex-wrap:wrap;gap:.400rem;margin:.900rem 0 .250rem}.tk-label-matkul span{padding:.150rem .600rem;border-radius:5px;background:var(--w);color:var(--t);font-size:.875rem;font-weight:600}
+.st-key-ajak-profil a{width:max-content;padding:0;background:none}.st-key-ajak-profil a p,.st-key-ajak-profil a [data-testid="stIconMaterial"]{color:#BFD5CA!important}.st-key-ajak-profil a:hover p{color:#fff!important;text-decoration:underline;text-underline-offset:3px}
+body:has(.st-key-hal-profil) .st-key-akun button{box-shadow:0 0 0 2px var(--papan),0 0 0 4px var(--kuning)}
 
 /* tombol akun di bilah atas */
 .st-key-akun,.st-key-akun [data-testid="stPopover"],.st-key-akun [data-testid="stPopover"]>div{display:flex;align-items:center;height:2.500rem}

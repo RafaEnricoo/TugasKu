@@ -6,6 +6,7 @@ from collections import defaultdict
 import pandas as pd
 
 from database import Database
+from jenjang import JENJANG, Profil
 from konfigurasi import PRIORITAS, STATUS, STATUS_AWAL, STATUS_SELESAI, WARNA_LAIN, WARNA_MATKUL, hari_ini
 from model import Langkah, SesiFokus, Tugas
 from warna import sah
@@ -15,6 +16,7 @@ KOLOM = [
     "catatan", "tautan", "ulang", "id_penerus", "selesai_pada",
 ]  # fmt: skip
 MAKS_MENIT_FOKUS = 180
+MAKS_NAMA_MATKUL = 60
 MILIK_SENDIRI = "SELECT id FROM tugas WHERE pemilik = ?"
 
 
@@ -39,10 +41,11 @@ class ManajerTugas:
                     ("SELECT * FROM tugas WHERE pemilik = ?", milik),
                     (f"SELECT * FROM langkah WHERE id_tugas IN ({MILIK_SENDIRI}) ORDER BY id", milik),
                     ("SELECT * FROM fokus WHERE pemilik = ? ORDER BY tanggal, id", milik),
-                    ("SELECT nama, warna FROM matkul WHERE pemilik = ?", milik),
+                    ("SELECT * FROM matkul WHERE pemilik = ? ORDER BY nama", milik),
+                    ("SELECT * FROM profil WHERE pemilik = ?", milik),
                 ]
             )
-            self._isi = dict(zip(("tugas", "langkah", "fokus", "matkul"), hasil))
+            self._isi = dict(zip(("tugas", "langkah", "fokus", "matkul", "profil"), hasil))
         return self._isi[nama]
 
     def _ubah_data(self, sql: str, nilai: tuple) -> int:
@@ -67,9 +70,13 @@ class ManajerTugas:
         )
         for tugas, id_tugas in zip(daftar, id_baru):
             tugas.id = id_tugas
-        langkah = [perintah for tugas in daftar for perintah in self._perintah_langkah(tugas)]
-        if langkah:
-            self._db.jalankan_semua(langkah)
+        perintah = [p for tugas in daftar for p in self._perintah_langkah(tugas)]
+        # Mata kuliah yang diarsipkan aktif lagi begitu dapat tugas baru.
+        arsip = {b["nama"] for b in self._baca("matkul") if b["arsip"]}
+        perintah += [self._perintah_arsip(nama, False) for nama in sorted(arsip & {t.matkul for t in daftar})]
+        self.segarkan()
+        if perintah:
+            self._db.jalankan_semua(perintah)
 
     def ubah(self, tugas: Tugas) -> bool:
         lama = self.cari(tugas.id)
@@ -209,15 +216,115 @@ class ManajerTugas:
             and (not prioritas or t.prioritas in prioritas)
         ]
 
-    def daftar_matkul(self) -> list[str]:
-        """Nama mata kuliah menurut urutan pertama kali dipakai."""
+    # ---------- profil dan mata kuliah ----------
+
+    def profil(self) -> Profil:
+        baris = self._baca("profil")
+        if not baris or baris[0]["jenjang"] not in JENJANG:
+            return Profil()
+        return Profil(baris[0]["jenjang"], baris[0]["tingkat"], True)
+
+    def simpan_profil(self, jenjang: str, tingkat: int = 0) -> None:
+        if jenjang not in JENJANG or (tingkat and tingkat not in JENJANG[jenjang].tingkat):
+            raise ValueError("Jenjang atau tingkatnya tidak dikenal.")
+        self._ubah_data(
+            "INSERT INTO profil (pemilik, jenjang, tingkat) VALUES (?, ?, ?) "
+            "ON CONFLICT (pemilik) DO UPDATE SET jenjang = excluded.jenjang, tingkat = excluded.tingkat",
+            (self._pemilik, jenjang, tingkat),
+        )
+
+    def _matkul_bertugas(self) -> list[str]:
+        """Nama mata kuliah yang punya tugas, menurut urutan pertama kali dipakai."""
         urut = sorted(self._baca("tugas"), key=lambda b: b["id"])
         return list(dict.fromkeys(b["matkul"] for b in urut))
 
+    def daftar_matkul(self) -> list[str]:
+        """Mata kuliah yang sedang diambil: yang punya tugas, lalu yang baru didaftarkan di Profil."""
+        arsip = {b["nama"] for b in self._baca("matkul") if b["arsip"]}
+        terdaftar = [b["nama"] for b in self._baca("matkul") if b["terdaftar"]]
+        return [m for m in dict.fromkeys([*self._matkul_bertugas(), *terdaftar]) if m not in arsip]
+
+    def arsip_matkul(self) -> dict[str, list[str]]:
+        """Mata kuliah yang sudah lewat, dikelompokkan menurut masanya."""
+        hasil = defaultdict(list)
+        for b in self._baca("matkul"):
+            if b["arsip"]:
+                hasil[b["masa"]].append(b["nama"])
+        return dict(hasil)
+
+    def daftarkan_matkul(self, nama: str) -> str:
+        """Menambah mata kuliah yang belum punya tugas. Yang ada di arsip diaktifkan lagi."""
+        nama = self._nama_sah(nama)
+        for lama in (m for isi in self.arsip_matkul().values() for m in isi):
+            if lama.casefold() == nama.casefold():
+                self.aktifkan_matkul(lama)
+                return lama
+        self._tolak_kembar(nama)
+        self._ubah_data(
+            "INSERT INTO matkul (pemilik, nama, warna, terdaftar) VALUES (?, ?, ?, 1) "
+            "ON CONFLICT (pemilik, nama) DO UPDATE SET terdaftar = 1",
+            (self._pemilik, nama, self.warna_berikut()),
+        )
+        return nama
+
+    @staticmethod
+    def _nama_sah(nama: str) -> str:
+        nama = " ".join(nama.split())
+        if not nama:
+            raise ValueError("Namanya belum diisi.")
+        if len(nama) > MAKS_NAMA_MATKUL:
+            raise ValueError(f"Namanya terlalu panjang, paling banyak {MAKS_NAMA_MATKUL} huruf.")
+        return nama
+
+    def _tolak_kembar(self, nama: str, kecuali: str = "") -> None:
+        if any(m.casefold() == nama.casefold() for m in self.warna_matkul() if m != kecuali):
+            raise ValueError(f"{nama} sudah ada.")
+
+    def ganti_nama_matkul(self, lama: str, baru: str) -> str:
+        """Nama baru berlaku juga untuk tugas dan catatan belajar yang sudah ada."""
+        baru = self._nama_sah(baru)
+        if baru == lama:
+            return lama
+        self._tolak_kembar(baru, kecuali=lama)
+        nilai = (baru, self._pemilik, lama)
+        self.segarkan()
+        self._db.jalankan_semua(
+            [
+                # Sisa warna dari nama yang sudah tidak dipakai, supaya namanya bisa dipakai lagi.
+                ("DELETE FROM matkul WHERE pemilik = ? AND nama = ?", (self._pemilik, baru)),
+                ("UPDATE matkul SET nama = ? WHERE pemilik = ? AND nama = ?", nilai),
+                ("UPDATE tugas SET matkul = ? WHERE pemilik = ? AND matkul = ?", nilai),
+                ("UPDATE fokus SET matkul = ? WHERE pemilik = ? AND matkul = ?", nilai),
+            ]
+        )
+        return baru
+
+    def _perintah_arsip(self, nama: str, arsip: bool, masa: str = "") -> tuple[str, tuple]:
+        return (
+            "UPDATE matkul SET arsip = ?, masa = ?, terdaftar = 1 WHERE pemilik = ? AND nama = ?",
+            (int(arsip), masa, self._pemilik, nama),
+        )
+
+    def arsipkan_matkul(self, daftar: list[str], masa: str = "") -> None:
+        """Tidak muncul lagi saat menambah tugas. Tugas dan riwayatnya tetap ada."""
+        self.warna_matkul()  # memastikan semuanya sudah tercatat di tabel matkul
+        self.segarkan()
+        self._db.jalankan_semua([self._perintah_arsip(nama, True, masa) for nama in daftar])
+
+    def aktifkan_matkul(self, nama: str) -> None:
+        self._ubah_data(*self._perintah_arsip(nama, False))
+
+    def hapus_matkul(self, nama: str) -> bool:
+        """Hanya untuk yang tidak punya tugas, supaya tidak ada tugas yang kehilangan mata kuliahnya."""
+        if nama in self._matkul_bertugas():
+            return False
+        return self._ubah_data("DELETE FROM matkul WHERE pemilik = ? AND nama = ?", (self._pemilik, nama)) > 0
+
     def warna_matkul(self) -> dict[str, str]:
-        """Warna tiap mata kuliah. Sekali didapat, warnanya tersimpan dan tidak bergeser."""
+        """Warna tiap mata kuliah, termasuk yang diarsipkan. Sekali didapat, warnanya tidak bergeser."""
         tersimpan = {b["nama"]: b["warna"] for b in self._baca("matkul")}
-        daftar = self.daftar_matkul()
+        tercatat = [b["nama"] for b in self._baca("matkul") if b["terdaftar"] or b["arsip"]]
+        daftar = list(dict.fromkeys([*self._matkul_bertugas(), *tercatat]))
         baru = [nama for nama in daftar if nama not in tersimpan]
         for nama in baru:
             tersimpan[nama] = self._warna_bebas({tersimpan[m] for m in daftar if m in tersimpan})
@@ -247,15 +354,16 @@ class ManajerTugas:
         )
 
     def lepas_warna(self, matkul: str) -> None:
-        """Hapus warna pilihan, lalu mata kuliah itu mendapat warna otomatis."""
-        self._ubah_data("DELETE FROM matkul WHERE pemilik = ? AND nama = ?", (self._pemilik, matkul))
+        """Ganti warna pilihan dengan warna otomatis."""
+        self.atur_warna(matkul, self.warna_berikut(kecuali=matkul))
 
     def tabel(self) -> pd.DataFrame:
         """Semua tugas sebagai DataFrame untuk grafik dan unduhan CSV."""
+        kolom = self.profil().isi.pelajaran.capitalize()
         return pd.DataFrame(
             [
                 {
-                    "Mata kuliah": t.matkul,
+                    kolom: t.matkul,
                     "Tugas": t.deskripsi,
                     "Deadline": t.deadline,
                     "Prioritas": PRIORITAS[t.prioritas],
@@ -266,7 +374,7 @@ class ManajerTugas:
                 }
                 for t in self.semua()
             ],
-            columns=["Mata kuliah", "Tugas", "Deadline", "Prioritas", "Status", "Selesai pada", "Catatan", "Tautan"],
+            columns=[kolom, "Tugas", "Deadline", "Prioritas", "Status", "Selesai pada", "Catatan", "Tautan"],
         )
 
     @staticmethod

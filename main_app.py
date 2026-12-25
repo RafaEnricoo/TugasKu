@@ -18,8 +18,9 @@ menu = [
     st.Page("halaman/ringkasan.py", title="Ringkasan", icon=":material/monitoring:"),
 ]
 akun.lanjutkan_coba()
+profil = st.Page("halaman/profil.py", title="Profil", icon=":material/person:", visibility="hidden")
 belum_masuk = akun.perlu_masuk()
-halaman = st.navigation(menu, position="hidden" if belum_masuk else "top")
+halaman = st.navigation([*menu, profil], position="hidden" if belum_masuk else "top")
 if belum_masuk:
     st.session_state.pop("halaman", None)
     pintu.tampilkan()

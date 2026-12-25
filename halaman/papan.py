@@ -27,7 +27,12 @@ with st.container(key="kepala-papan"):
     judul, cari, matkul, prioritas = st.columns([1.35, 1, 1, 1], gap="medium", vertical_alignment="center")
 judul.html(f"<h1>Papan tugas</h1><p>{belum} belum selesai dari {len(semua)} tugas</p>")
 kata = cari.text_input("Cari", placeholder="Cari tugas", icon=":material/search:", label_visibility="collapsed")
-pilih_matkul = matkul.multiselect("Mata kuliah", list(warna), placeholder="Semua mata kuliah", label_visibility="collapsed")
+pilih_matkul = matkul.multiselect(
+    t.sebutan().capitalize(),
+    [m for m in warna if any(x.matkul == m for x in semua)],
+    placeholder=f"Semua {t.sebutan()}",
+    label_visibility="collapsed",
+)
 pilih_prioritas = prioritas.multiselect(
     "Prioritas",
     list(PRIORITAS),

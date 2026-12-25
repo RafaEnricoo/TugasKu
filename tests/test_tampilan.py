@@ -9,7 +9,7 @@ from model import Tugas
 from streamlit.testing.v1 import AppTest
 from tampilan import nama_tebal
 
-HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/fokus.py", "halaman/riwayat.py", "halaman/ringkasan.py"]
+HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/fokus.py", "halaman/riwayat.py", "halaman/ringkasan.py", "halaman/profil.py"]
 
 
 @pytest.fixture(params=["demo", "kosong"])
@@ -51,6 +51,26 @@ def test_semua_halaman_terbuka(aplikasi):
     for halaman in HALAMAN:
         at.switch_page(halaman).run()
         assert not at.exception, halaman
+
+
+def test_profil(aplikasi):
+    _, at = aplikasi
+    at.switch_page("halaman/profil.py").run()
+    manajer = at.session_state["manajer"]
+    awal = len(manajer.daftar_matkul())
+    at.text_input(key="matkul-baru").set_value("Kalkulus")
+    at.button(key="daftarkan").click().run()
+    assert not at.exception and len(manajer.daftar_matkul()) == awal + 1
+    at.button(key="buang-Kalkulus").click().run()
+    assert not at.exception and len(manajer.daftar_matkul()) == awal
+    manajer.simpan_profil("SMP", 8)
+    at.run()
+    at.button(key="mapel-Prakarya").click().run()
+    assert not at.exception and "Prakarya" in manajer.daftar_matkul()
+    for halaman in HALAMAN:
+        at.switch_page(halaman).run()
+        assert not at.exception
+        assert not any("ata kuliah" in x.proto.body for x in at.get("html") if "<style" not in x.proto.body), halaman
 
 
 def test_nama_di_notifikasi():

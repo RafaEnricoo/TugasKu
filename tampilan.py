@@ -101,6 +101,11 @@ def warna_matkul() -> dict[str, str]:
     return ambil_manajer().warna_matkul()
 
 
+def sebutan() -> str:
+    """Mata kuliah atau mata pelajaran, sesuai jenjang di Profil."""
+    return ambil_manajer().profil().isi.pelajaran
+
+
 # ---------- pesan ----------
 
 
@@ -111,7 +116,11 @@ def pesan(teks: str, ikon: str = "check") -> None:
 
 def nama_tebal(tugas: Tugas) -> str:
     """Nama tugas untuk notifikasi: dipendekkan, dan tanda bacanya tidak dibaca sebagai format teks."""
-    nama = " ".join(tugas.deskripsi.split())
+    return tebal(tugas.deskripsi)
+
+
+def tebal(teks: str) -> str:
+    nama = " ".join(teks.split())
     if len(nama) > MAKS_NAMA:
         nama = nama[: MAKS_NAMA - 1].rstrip(" ,.;:") + "…"
     return "**" + re.sub(r"([!-/:-@\[-`{-~])", r"\\\1", nama) + "**"
@@ -183,12 +192,36 @@ def _susun_langkah(teks: str, lama: list[Langkah]) -> list[Langkah]:
     return [Langkah(baris, baris in selesai) for baris in map(str.strip, teks.splitlines()) if baris]
 
 
+def pilih_warna(matkul: str | None, warna_lama: str | None, kunci: str, nama_bebas: bool = False) -> str:
+    """Pemilih warna di dalam formulir. Hasilnya kosong jika otomatis.
+
+    nama_bebas: warnanya tetap walau nama mata kuliahnya diketik ulang.
+    """
+    with st.container(key="pilih-warna"):
+        return komponen("pilih-warna")(
+            key=kunci,
+            data={
+                "palet": WARNA_MATKUL,
+                "terpakai": warna_matkul(),
+                "berikut": ambil_manajer().warna_berikut(matkul),
+                "matkul": matkul or "",
+                "awal": warna_lama or "",
+                "sebutan": sebutan().capitalize(),
+                "tetap": nama_bebas,
+            },
+            default={"warna": warna_lama or ""},
+            on_warna_change=lambda: None,
+        ).warna
+
+
 def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None:
     manajer = ambil_manajer()
     daftar = manajer.daftar_matkul()
+    if tugas and tugas.matkul not in daftar:
+        daftar.append(tugas.matkul)  # mata kuliahnya sudah diarsipkan
     with st.form("formulir_tugas", border=False):
         matkul = st.selectbox(
-            "Mata kuliah",
+            sebutan().capitalize(),
             daftar,
             index=daftar.index(tugas.matkul) if tugas else None,
             placeholder="Pilih atau ketik nama baru",
@@ -196,21 +229,9 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
             accept_new_options=True,
         )
         warna_lama = warna_matkul().get(tugas.matkul) if tugas else None
-        with st.container(key="pilih-warna"):
-            warna = komponen("pilih-warna")(
-                key=f"warna-{tugas.id if tugas else 'baru'}",
-                data={
-                    "palet": WARNA_MATKUL,
-                    "terpakai": warna_matkul(),
-                    "berikut": manajer.warna_berikut(tugas.matkul if tugas else None),
-                    "matkul": tugas.matkul if tugas else "",
-                    "awal": warna_lama or "",
-                },
-                default={"warna": warna_lama or ""},
-                on_warna_change=lambda: None,
-            ).warna
+        warna = pilih_warna(tugas.matkul if tugas else None, warna_lama, f"warna-{tugas.id if tugas else 'baru'}")
         deskripsi = st.text_input(
-            "Tugas", value=tugas.deskripsi if tugas else "", placeholder="Contoh: Laporan jobsheet 6"
+            "Tugas", value=tugas.deskripsi if tugas else "", placeholder=f"Contoh: {ambil_manajer().profil().isi.contoh[0].split(' #')[0]}"
         )
         kiri, kanan = st.columns(2)
         deadline = kiri.date_input("Deadline", value=tugas.deadline if tugas else tanggal or hari_ini(), format="DD/MM/YYYY")
@@ -284,6 +305,30 @@ def dialog_tambah(tanggal: datetime.date | None = None) -> None:
     _dialog_lengkap()
 
 
+@st.dialog("Ubah nama dan warna")
+def dialog_matkul(nama: str) -> None:
+    manajer = ambil_manajer()
+    lama = warna_matkul()[nama]
+    with st.form("formulir_matkul", border=False):
+        with st.container(key="isi-matkul"):
+            baru = st.text_input("Nama", value=nama, key=f"nama-{nama}")
+        warna = pilih_warna(nama, lama, f"warna-matkul-{nama}", nama_bebas=True)
+        st.html('<p class="tk-ingat">Berlaku juga untuk semua tugas yang sudah ada.</p>')
+        if st.form_submit_button("Simpan", type="primary", width="stretch"):
+            try:
+                baru = manajer.ganti_nama_matkul(nama, baru)
+            except ValueError as galat:
+                st.error(str(galat))
+                return
+            if not warna:
+                manajer.lepas_warna(baru)
+            elif warna != lama:
+                manajer.atur_warna(baru, warna)
+            pesan(f"{tebal(baru)} disimpan.")
+            st.rerun()
+    _dialog_lengkap()
+
+
 @st.dialog("Edit tugas")
 def dialog_edit(tugas: Tugas) -> None:
     _formulir(tugas)
@@ -339,7 +384,7 @@ def dialog_hapus(tugas: Tugas) -> None:
     batal, hapus = st.columns(2)
     if batal.button("Batal", width="stretch"):
         st.rerun()
-    if hapus.button("Hapus tugas", type="primary", width="stretch", key="yakin-hapus"):
+    if hapus.button("Hapus tugas", icon=":material/delete:", type="primary", width="stretch", key="yakin-hapus"):
         ambil_manajer().hapus(tugas.id)
         pesan(f"{nama_tebal(tugas)} berhasil dihapus.", "delete")
         st.rerun()
@@ -363,9 +408,9 @@ def dialog_keluar() -> None:
     if batal.button("Batal", width="stretch", key="batal-keluar"):
         st.rerun()
     if coba_saja:
-        yakin = keluar.button("Hapus dan keluar", type="primary", width="stretch", key="yakin-hapus")
+        yakin = keluar.button("Hapus dan keluar", icon=":material/delete:", type="primary", width="stretch", key="yakin-hapus")
     else:
-        yakin = keluar.button("Keluar", type="primary", width="stretch", key="yakin-keluar")
+        yakin = keluar.button("Keluar", icon=":material/logout:", type="primary", width="stretch", key="yakin-keluar")
     if yakin:
         akun.keluar()
         if coba_saja:
@@ -388,21 +433,40 @@ def catat_fokus(kunci: str) -> None:
         pesan("Belum sampai satu menit, jadi tidak dicatat.", "timer_off")
 
 
+def nama_akun() -> tuple[str, str]:
+    """Nama dari akun Google dan huruf depannya. Kosong jika tidak login."""
+    nama = (st.user.get("name") or "") if akun.sudah_masuk() else ""
+    return nama, nama[:1].upper() if nama[:1].isalnum() else ""
+
+
+def _tutup_akun() -> None:
+    st.session_state.akun = False
+
+
 def menu_akun() -> None:
     """Avatar di ujung bilah atas: huruf depan nama jika sudah login, siluet jika tidak."""
-    nama = (st.user.get("name") or "") if akun.sudah_masuk() else ""
-    huruf = nama[:1].upper() if nama[:1].isalnum() else ""
+    nama, huruf = nama_akun()
     if huruf:
         st.html(f"<style>:root{{--inisial:'{huruf}'}}</style>")
     kunci = "akun-google" if huruf else "akun-tamu"
-    with st.container(key=kunci, width="content"), st.popover("Akun", key="akun"):
+    keluar = False
+    with st.container(key=kunci, width="content"), st.popover("Akun", key="akun", on_change="rerun"):
         if akun.sudah_masuk():
             st.html(f"<b>{escape(nama or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
-            tombol = st.button("Keluar", icon=":material/logout:", key="keluar", width="stretch")
-        else:
+        elif akun.sedang_coba():
             st.html("<b>Mode coba</b><p>Tugas di sini dihapus 24 jam setelah terakhir dibuka.</p>")
-            tombol = st.button("Kembali ke halaman masuk", key="keluar", width="stretch")
-    if tombol:
+        else:
+            st.html("<b>TugasKu</b><p>Tugasmu tersimpan di komputer ini.</p>")
+        ke_profil = st.button("Profil", icon=":material/person:", key="ke-profil", on_click=_tutup_akun, width="stretch")
+        if akun.sudah_masuk():
+            keluar = st.button("Keluar", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch")
+        elif akun.sedang_coba():
+            keluar = st.button(
+                "Kembali ke halaman masuk", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch"
+            )
+    if ke_profil:
+        st.switch_page("halaman/profil.py")
+    if keluar:
         dialog_keluar()
 
 
@@ -418,8 +482,7 @@ def bilah_atas(menu: list, halaman) -> None:
         )
         if st.button("Tambah tugas", icon=":material/add:", key="tambah-atas", type="primary"):
             dialog_tambah()
-        if akun.sedang_coba() or akun.sudah_masuk():
-            menu_akun()
+        menu_akun()
     with st.container(key="menu-hp", horizontal=True):
         for i, h in enumerate(menu):
             with st.container(key=f"hp-{i}-{'kini' if h.title == halaman.title else 'lain'}"):

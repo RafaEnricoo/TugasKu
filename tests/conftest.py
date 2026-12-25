@@ -60,7 +60,7 @@ def database(request, tmp_path):
     if request.param == "sqlite":
         return Database(tmp_path / "uji.db")
     db = request.getfixturevalue("skema_uji")
-    db.jalankan_semua([(f"DELETE FROM {t}", ()) for t in ("fokus", "langkah", "tugas", "matkul")])
+    db.jalankan_semua([(f"DELETE FROM {t}", ()) for t in ("fokus", "langkah", "tugas", "matkul", "profil")])
     return db
 
 
