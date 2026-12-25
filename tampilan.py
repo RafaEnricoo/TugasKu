@@ -443,6 +443,25 @@ def _tutup_akun() -> None:
     st.session_state.akun = False
 
 
+def _kartu(judul: str, keterangan: str, berhuruf: bool) -> str:
+    """Kartu pelajar atau kartu mahasiswa di menu akun."""
+    profil = ambil_manajer().profil()
+    mahasiswa = profil.jenjang == "Kuliah"
+    data = [
+        ("Jenjang", "" if mahasiswa else profil.jenjang),
+        (profil.isi.satuan, str(profil.tingkat or "")),
+        ("Jurusan", profil.jurusan if profil.isi.contoh_jurusan else ""),
+    ]
+    kolom = "".join(f"<div><dt>{nama}</dt><dd>{escape(isi)}</dd></div>" for nama, isi in data if isi)
+    return (
+        f'<div class="tk-kartu-akun"><h2>Kartu {"mahasiswa" if mahasiswa else "pelajar"}</h2>'
+        f'<div class="isi"><i class="{"huruf" if berhuruf else ""}" aria-hidden="true"></i>'
+        f"<div><b>{escape(judul)}</b><p>{escape(keterangan)}</p></div></div>"
+        + (f"<dl>{kolom}</dl>" if profil.diatur and kolom else "")
+        + "</div>"
+    )
+
+
 def menu_akun() -> None:
     """Avatar di ujung bilah atas: huruf depan nama jika sudah login, siluet jika tidak."""
     nama, huruf = nama_akun()
@@ -457,19 +476,11 @@ def menu_akun() -> None:
             judul, ket = nama or "Mode coba", "Tugas di sini dihapus 24 jam setelah terakhir dibuka."
         else:
             judul, ket = nama or "TugasKu", "Tugasmu tersimpan di komputer ini."
-        profil = ambil_manajer().profil()
-        jenjang = f"<span>{escape(profil.ringkas)}</span>" if profil.diatur else ""
-        st.html(
-            f'<div class="tk-akun"><i class="{"huruf" if huruf else ""}" aria-hidden="true"></i>'
-            f"<div><b>{escape(judul)}</b><p>{escape(ket)}</p>{jenjang}</div></div>"
-        )
-        ke_profil = st.button("Profil", icon=":material/person:", key="ke-profil", on_click=_tutup_akun, width="stretch")
-        if akun.sudah_masuk():
-            keluar = st.button("Keluar", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch")
-        elif akun.sedang_coba():
-            keluar = st.button(
-                "Kembali ke halaman masuk", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch"
-            )
+        st.html(_kartu(judul, ket, bool(huruf)))
+        with st.container(key="aksi-akun", horizontal=True, gap="xsmall"):
+            ke_profil = st.button("Profil", icon=":material/person:", key="ke-profil", on_click=_tutup_akun, width="stretch")
+            if akun.sudah_masuk() or akun.sedang_coba():
+                keluar = st.button("Keluar", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch")
     if ke_profil:
         st.switch_page("halaman/profil.py")
     if keluar:
