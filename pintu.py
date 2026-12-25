@@ -29,8 +29,8 @@ def tampilkan() -> None:
         with st.container(key="pintu-masuk"):
             st.html(
                 '<img src="app/static/logo-terang.svg" alt="TugasKu" width="201" height="62">'
-                "<h1>Semua deadline,<br>satu papan.</h1>"
-                "<p>Catat tugas sekolah atau kuliah dalam satu kalimat. TugasKu mengurutkannya menurut deadline, jadi kamu tahu mana yang harus dikerjakan dulu.</p>"
+                "<h1>Tugas boleh banyak,<br>kepala tetap tenang.</h1>"
+                "<p>Ketik tugas sekolah atau kuliahmu dalam satu kalimat, biar TugasKu yang mengurutkan. Kamu tinggal lihat mana yang paling mepet, lalu kerjakan.</p>"
             )
             with st.container(key="pintu-tombol", gap="small"):
                 if st.button("Masuk dengan Google", key="masuk-google", width="stretch"):
@@ -41,7 +41,7 @@ def tampilkan() -> None:
                 st.button("Coba tanpa akun", key="masuk-coba", width="stretch", on_click=akun.mulai_coba)
                 if st.session_state.pop("belum_aktif", False):
                     st.html('<p role="alert" class="tk-belum">Login Google belum diaktifkan. Pakai Coba tanpa akun dulu.</p>')
-            st.html("<small>Tanpa akun, kamu mencoba dengan tugas contoh. Datanya dihapus 24 jam setelah terakhir dibuka.</small>")
+            st.html("<small>Mau lihat-lihat dulu? Coba pakai tugas contoh. Datanya dihapus 24 jam setelah terakhir dibuka.</small>")
         with st.container(key="pintu-peraga"):
             st.html(PERAGA)
     tampilan.ingat_coba()
