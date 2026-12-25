@@ -497,7 +497,9 @@ body:has(.tk-salinan){user-select:none}
 @media (max-width:1320px) and (min-width:1001px){
   [data-testid="stTopNavLink"],.tk-tab-aktif .tk-label{padding:0 .650rem}[data-testid="stTopNavLink"] span:has([data-testid="stIconMaterial"]),.tk-label span:has([data-testid="stIconMaterial"]){display:none}
 }
-@media (max-width:1320px){.st-key-tambah-atas button p{display:none}.st-key-tambah-atas button{padding:0 .800rem}}
+/* tombol tambah tinggal ikon di HP, atau saat timer ikut tampil di bilah yang sempit */
+@media (max-width:700px){.st-key-tambah-atas button [data-testid="stMarkdownContainer"],.st-key-tambah-atas button span:has(>[data-testid="stMarkdownContainer"]){display:none}.st-key-tambah-atas button,.st-key-tambah-atas button *{gap:0;margin-left:0;margin-right:0}.st-key-tambah-atas button{width:3rem;padding:0;justify-content:center}}
+@media (min-width:1001px) and (max-width:1120px){.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button [data-testid="stMarkdownContainer"],.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button span:has(>[data-testid="stMarkdownContainer"]){display:none}.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button,.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button *{gap:0;margin-left:0;margin-right:0}.stApp:has(.tk-penanda:not([hidden])) .st-key-tambah-atas button{width:3rem;padding:0;justify-content:center}}
 /* Tablet tegak dan HP: tab pindah ke baris kedua di bawah logo. Tidak ditaruh di dasar layar,
    karena di sana Streamlit Cloud menempelkan logonya dan menutupi menu paling kanan. */
 @media (max-width:1000px){
