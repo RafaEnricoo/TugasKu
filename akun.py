@@ -5,6 +5,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 
 import coba
 import konfigurasi
+from database import KOLOM_TAMBAHAN, TABEL
 
 
 def login_aktif() -> bool:
@@ -17,7 +18,8 @@ def login_aktif() -> bool:
 
 
 @st.cache_resource(show_spinner=False)
-def _buka_online(alamat: str, password: str):
+def _buka_online(alamat: str, password: str, susunan: str):
+    """`susunan` membuat database dibuka ulang, dan kolom barunya ditambahkan, setiap kali tabelnya berubah."""
     from database_online import DatabaseOnline
 
     return DatabaseOnline(alamat, password)
@@ -31,7 +33,7 @@ def database_online():
         return None
     if not (isi.get("url") and isi.get("password")):
         return None
-    return _buka_online(isi["url"], isi["password"])
+    return _buka_online(isi["url"], isi["password"], repr((TABEL, KOLOM_TAMBAHAN)))
 
 
 def sedang_coba() -> bool:
