@@ -48,6 +48,46 @@ const IKON = {
 }
 const LAYAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'
 
+// Sapuan stabilo: satu garis tebal yang naik turun miring dari kiri ke kanan.
+// Bentuknya dipakai sebagai clip-path, jadi angka di bawahnya ikut berganti warna.
+const PUNCAK = [[40, 230], [121, 76], [107, 237], [187, 78], [163, 227], [253, 72], [236, 220], [312, 64], [296, 227], [371, 62], [358, 232], [443, 60], [427, 217], [505, 58], [483, 229], [565, 59], [557, 227], [630, 71], [616, 223]]
+const JARI = 39
+const JALUR = [PUNCAK[0]]
+PUNCAK.slice(1).forEach(([bx, by], i) => {
+  const [ax, ay] = PUNCAK[i]
+  const [dx, dy] = [bx - ax, (by - ay) * 0.3]
+  for (let n = 1; n <= 8; n++) {
+    const [t, u] = [n / 8, 1 - n / 8]
+    const lengkung = (a, b, c, d) => u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d
+    JALUR.push([lengkung(ax, ax + dx * 0.1, bx - dx * 0.1, bx), lengkung(ay, ay + dy, by - dy, by)])
+  }
+})
+const JARAK = [0]
+JALUR.slice(1).forEach(([x, y], i) => JARAK.push(JARAK[i] + Math.hypot(x - JALUR[i][0], y - JALUR[i][1])))
+const [KIRI, KANAN] = [Math.min, Math.max].map((f, i) => f(...JALUR.map((p) => p[0])) + (i ? JARI : -JARI))
+const [ATAS, BAWAH] = [Math.min, Math.max].map((f, i) => f(...JALUR.map((p) => p[1])) + (i ? JARI : -JARI))
+
+function sapuan(maju, lebar, tinggi) {
+  if (maju <= 0) return 'inset(0 100% 0 0)'
+  const [sx, sy] = [lebar / (KANAN - KIRI), tinggi / (BAWAH - ATAS)]
+  const p = (x, y) => `${((x - KIRI) * sx).toFixed(1)} ${((y - ATAS) * sy).toFixed(1)}`
+  const [rx, ry] = [(JARI * sx).toFixed(1), (JARI * sy).toFixed(1)]
+  const bulatan = (x, y) =>
+    `M${p(x - JARI, y)}a${rx} ${ry} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx} ${ry} 0 1 0 ${(-2 * rx).toFixed(1)} 0z`
+  const batas = maju * JARAK.at(-1)
+  let jalur = bulatan(...JALUR[0])
+  for (let i = 1; i < JALUR.length && JARAK[i - 1] < batas; i++) {
+    const [[ax, ay], [bx, by]] = [JALUR[i - 1], JALUR[i]]
+    const panjang = JARAK[i] - JARAK[i - 1]
+    const t = Math.min(1, (batas - JARAK[i - 1]) / panjang)
+    const [x, y] = [ax + (bx - ax) * t, ay + (by - ay) * t]
+    const [nx, ny] = [(-(by - ay) / panjang) * JARI, ((bx - ax) / panjang) * JARI]
+    jalur += `M${p(ax + nx, ay + ny)}L${p(x + nx, y + ny)}L${p(x - nx, y - ny)}L${p(ax - nx, ay - ny)}z${bulatan(x, y)}`
+  }
+  return `path("${jalur}")`
+}
+const LAMA_SAPU = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1100
+
 function kerangka() {
   const pilihan = PILIHAN.map((m) => `<button data-menit="${m}">${m} menit</button>`).join('')
   return `
@@ -102,6 +142,19 @@ export default function ({ data, parentElement, setTriggerValue }) {
     else setTriggerValue('usai', { id: s.id, menit: lama })
   }
 
+  function sapu(maju) {
+    const e = cari('.stabilo')
+    e.style.clipPath = sapuan(maju, e.offsetWidth, e.offsetHeight)
+  }
+
+  // Di layar selesai, stabilonya disapukan sekali dari awal sampai penuh.
+  function sapuPenuh() {
+    if (!wadah.isConnected || !wadah.classList.contains('habis')) return
+    const x = LAMA_SAPU ? Math.min(1, (performance.now() - wadah.tkSapu) / LAMA_SAPU) : 1
+    sapu(x * x * (3 - 2 * x))
+    if (x < 1) requestAnimationFrame(sapuPenuh)
+  }
+
   // Ditulis hanya saat berubah, supaya tombol tidak diganti di tengah klik.
   function label(q, ikon, teks) {
     const tombol = cari(q)
@@ -138,7 +191,10 @@ export default function ({ data, parentElement, setTriggerValue }) {
   function gambarHabis(h) {
     if (!h.dilihat && !document.hidden) simpanHabis({ ...h, dilihat: true })
     gambarAngka(h.istirahat ? 'Lanjut?' : 'Mantap!', false)
-    wadah.style.setProperty('--maju', 1)
+    if (!wadah.tkSapu) {
+      wadah.tkSapu = performance.now()
+      sapuPenuh()
+    } else if (performance.now() - wadah.tkSapu > LAMA_SAPU) sapu(1)
     wadah.style.setProperty('--w', h.istirahat ? '#2A5C4E' : h.warna)
     wadah.style.setProperty('--t', h.istirahat ? '#fff' : h.tulisan || '#fff')
     const isi = {
@@ -193,7 +249,8 @@ export default function ({ data, parentElement, setTriggerValue }) {
     const jalan = Boolean(s?.berakhir)
     const istirahat = s ? s.istirahat : rehat
     gambarAngka(`${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`, jalan)
-    wadah.style.setProperty('--maju', 1 - ms / (total * 60000))
+    wadah.tkSapu = null
+    sapu(1 - ms / (total * 60000))
     wadah.style.setProperty('--w', istirahat ? '#2A5C4E' : (s || data).warna)
     wadah.style.setProperty('--t', istirahat ? '#fff' : (s || data).tulisan || '#fff')
     cari('.tk-timer-matkul').textContent = istirahat ? 'Istirahat' : (s || data).matkul
