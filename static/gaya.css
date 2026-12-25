@@ -31,6 +31,12 @@
 .st-key-tambah-atas button{background:var(--kuning);border-color:var(--kuning);color:#2A2000;font-weight:600}
 .st-key-tambah-atas button:is(:focus,:active):not(:hover){background:var(--kuning);border-color:var(--kuning);color:#2A2000}
 .st-key-tambah-atas button:hover{background:#FFD65C;border-color:#FFD65C;color:#2A2000}
+/* tombol punya tebal di bawahnya; saat ditekan, tombolnya turun menutup tebal itu */
+.st-key-tambah-atas button{box-shadow:0 3px 0 #C08F0E;transition:transform .12s ease-out,box-shadow .12s ease-out,background-color .15s}
+.st-key-tambah-atas button:active{transform:translateY(3px)!important;box-shadow:0 0 0 #C08F0E;transition-duration:.04s}
+.st-key-tambah-atas button:focus-visible{box-shadow:0 3px 0 #C08F0E;outline:2px solid var(--kapur);outline-offset:3px}
+.st-key-tambah-atas button:focus-visible:active{box-shadow:0 0 0 #C08F0E}
+@media (prefers-reduced-motion:reduce){.st-key-tambah-atas button{transition:none}}
 .tk-penanda{display:flex;align-items:center;height:2.500rem;border:1px solid #3E6F60;border-radius:8px;background:#0D2C23;overflow:hidden}
 .tk-penanda[hidden]{display:none}
 .tk-penanda button{height:100%;border:0;background:none;color:#A9C6BA;font:600 1.050rem Onest,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s,color .15s}
