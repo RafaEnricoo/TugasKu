@@ -7,9 +7,10 @@ import konfigurasi
 
 
 def login_aktif() -> bool:
-    """Login Google menyala jika bagian [auth] sudah diisi di secrets.toml."""
+    """Login Google menyala jika kedua kodenya sudah diisi di bagian [auth] secrets.toml."""
     try:
-        return "auth" in st.secrets
+        auth = st.secrets.get("auth", {})
+        return bool(auth.get("client_id") and auth.get("client_secret"))
     except StreamlitSecretNotFoundError:
         return False
 
