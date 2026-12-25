@@ -10,15 +10,40 @@ const belumDilihat = () => {
 const simpan = (s) => sessionStorage.setItem(KUNCI, JSON.stringify(s))
 const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
 
-const MENU = '[data-testid="stTopNavLink"]'
 const GERAK = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }
-const LEKUK = 22 // sama dengan lebar lengkung di gaya.css
+
+// Dua baris tab memakai cara yang sama: di bilah atas (laptop), dan di baris kedua (tablet tegak dan HP).
+// lekuk: lebar lengkung di kaki tab, sama dengan yang di gaya.css.
+const BARIS = [
+  {
+    lekuk: 22,
+    menu: '[data-testid="stTopNavLink"]',
+    aktif: (m) => m.hasAttribute('aria-current'),
+    rumah: () => document.querySelector('[data-testid="stHeader"]'),
+  },
+  {
+    lekuk: 10,
+    menu: '.st-key-menu-hp a',
+    aktif: (m) => Boolean(m.closest('[class*="-kini"]')),
+    // Streamlit membuat ulang menu ini di setiap halaman, jadi tabnya tinggal di luar menu.
+    rumah: () => {
+      const app = document.querySelector('.stApp')
+      let e = app?.querySelector(':scope > .tk-hp')
+      if (app && !e) {
+        e = document.createElement('div')
+        e.className = 'tk-hp'
+        app.append(e)
+      }
+      return e
+    },
+  },
+]
 
 // Tab aktif adalah lapisan di atas menu, berisi salinan tulisan berwarna gelap. Lapisan itu
 // dipotong di tepi kiri dan kanan tab, jadi warna tulisan berganti tepat saat tab melewatinya.
 // Semua gerakan hanya memakai transform supaya tetap halus walau halaman sedang dimuat.
-function pasangTab() {
-  const kepala = document.querySelector('[data-testid="stHeader"]')
+function pasangTab({ lekuk, menu: MENU, aktif, rumah }) {
+  const kepala = rumah()
   if (!kepala) return () => {}
   let tab = kepala.querySelector('.tk-tab-aktif')
   if (!tab) {
@@ -27,16 +52,17 @@ function pasangTab() {
     tab.setAttribute('aria-hidden', 'true')
     tab.innerHTML =
       '<i class="kiri"></i><i class="kanan"></i><div class="klip-kiri"><div class="klip-kanan"><div class="tulisan"></div></div></div>'
+    tab.tk = { pilihan: -1, batas: 0 }
     kepala.append(tab)
   }
+  const ingat = tab.tk // bertahan saat Streamlit memanggil ulang komponen ini
   const bagian = ['.kiri', '.kanan', '.klip-kiri', '.klip-kanan', '.tulisan'].map((q) => tab.querySelector(q))
-  const menu = () => [...kepala.querySelectorAll(MENU)]
+  const menu = () => [...document.querySelectorAll(MENU)]
   const bulat = (x) => Math.round(x * devicePixelRatio) / devicePixelRatio
-  let batasTunggu = 0
 
-  function salinTulisan() {
+  function salinTulisan(semua) {
     const k = kepala.getBoundingClientRect()
-    const letak = menu().map((m) => {
+    const letak = semua.map((m) => {
       const r = m.getBoundingClientRect()
       return `left:${r.left - k.left}px;width:${r.width}px`
     })
@@ -45,7 +71,7 @@ function pasangTab() {
     if (isi.dataset.tanda === tanda) return
     isi.dataset.tanda = tanda
     isi.replaceChildren(
-      ...menu().map((m, i) => {
+      ...semua.map((m, i) => {
         const salinan = m.cloneNode(true)
         for (const a of ['data-testid', 'href', 'data-aktif', 'aria-current']) salinan.removeAttribute(a)
         salinan.classList.add('tk-label')
@@ -60,58 +86,68 @@ function pasangTab() {
   // Letak tiap bagian jika tab membentang dari l sampai r.
   function susun(l, r) {
     const w = kepala.clientWidth
-    return [l - LEKUK, r, l, r - l - w, w - r].map((x) => `translateX(${x}px)`)
+    return [l - lekuk, r, l, r - l - w, w - r].map((x) => `translateX(${x}px)`)
   }
 
-  function ke(tujuan, luncur) {
-    if (!tujuan?.offsetWidth) return kepala.classList.remove('tk-siap')
-    menu().forEach((m) => m.toggleAttribute('data-aktif', m === tujuan))
-    salinTulisan()
+  function ke(semua, nomor) {
+    const tujuan = semua[nomor]
+    if (!tujuan?.offsetWidth || !kepala.clientWidth) return kepala.classList.remove('tk-siap')
+    semua.forEach((m) => m.toggleAttribute('data-aktif', m === tujuan))
+    salinTulisan(semua)
     const [t, k] = [tujuan.getBoundingClientRect(), kepala.getBoundingClientRect()]
     const [l, r] = [bulat(t.left - k.left), bulat(t.right - k.left)]
     const letak = `${l} ${r} ${kepala.clientWidth}`
-    if (tab.dataset.letak === letak && kepala.classList.contains('tk-siap')) return
     const siap = kepala.classList.contains('tk-siap')
-    const awal = susun(bagian[0].getBoundingClientRect().left - k.left + LEKUK, bagian[1].getBoundingClientRect().left - k.left)
+    if (siap && tab.dataset.letak === letak) return
+    // Meluncur hanya saat berpindah menu. Kalau cuma ukurannya yang berubah, langsung pindah.
+    const luncur = siap && ingat.pilihan !== nomor && !TENANG.matches
+    const awal = susun(bagian[0].getBoundingClientRect().left - k.left + lekuk, bagian[1].getBoundingClientRect().left - k.left)
     const akhir = susun(l, r)
     tab.dataset.letak = letak
+    ingat.pilihan = nomor
     kepala.classList.add('tk-siap')
     bagian.forEach((b, i) => {
       b.getAnimations().forEach((a) => a.cancel())
       b.style.transform = akhir[i]
-      if (siap && luncur && !TENANG.matches) b.animate([{ transform: awal[i] }, { transform: akhir[i] }], GERAK)
+      if (luncur) b.animate([{ transform: awal[i] }, { transform: akhir[i] }], GERAK)
     })
   }
 
   // Selama halaman tujuan belum terbuka, menu yang diklik yang dianggap aktif.
-  const samakan = (luncur) => {
-    const kini = menu().find((m) => m.hasAttribute('aria-current'))
-    const pilihan = menu().find((m) => m.hasAttribute('data-aktif'))
-    if (performance.now() < batasTunggu && pilihan && pilihan !== kini) return ke(pilihan, false)
-    batasTunggu = 0
-    ke(kini, luncur)
+  const samakan = () => {
+    const semua = menu()
+    if (!semua.length) return
+    const kini = semua.findIndex(aktif)
+    // Saat halaman berganti, menunya sempat kosong atau belum lengkap. Tab ditahan di tempatnya.
+    if (performance.now() < ingat.batas && kini !== ingat.pilihan) {
+      if (semua.length === bagian[4].childElementCount) ke(semua, ingat.pilihan)
+      return
+    }
+    ingat.batas = 0
+    ke(semua, kini)
   }
   const klik = (e) => {
-    const tujuan = e.target.closest(MENU)
+    const tujuan = e.target.closest?.(MENU)
     if (!tujuan || e.ctrlKey || e.metaKey || e.shiftKey) return
-    batasTunggu = performance.now() + 3000
-    ke(tujuan, true)
+    ingat.batas = performance.now() + 3000
+    const semua = menu()
+    ke(semua, semua.indexOf(tujuan))
   }
-  const ukur = () => samakan(false)
-  const pantau = new MutationObserver(() => samakan(true))
-  pantau.observe(kepala.querySelector('[data-testid="stToolbar"]'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] })
-  const ukuran = new ResizeObserver(ukur)
+  const pantau = new MutationObserver(samakan)
+  const bilah = kepala.querySelector('[data-testid="stToolbar"]')
+  if (bilah) pantau.observe(bilah, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] })
+  const ukuran = new ResizeObserver(samakan)
   menu().forEach((m) => ukuran.observe(m))
-  const jaga = setInterval(ukur, 400) // Safari tidak melapor saat angka merah di tab hilang
-  kepala.addEventListener('click', klik)
-  addEventListener('resize', ukur)
-  samakan(false)
+  const jaga = setInterval(samakan, 400) // Safari tidak melapor saat angka merah di tab hilang
+  document.addEventListener('click', klik, true)
+  addEventListener('resize', samakan)
+  samakan()
   return () => {
     pantau.disconnect()
     ukuran.disconnect()
     clearInterval(jaga)
-    kepala.removeEventListener('click', klik)
-    removeEventListener('resize', ukur)
+    document.removeEventListener('click', klik, true)
+    removeEventListener('resize', samakan)
   }
 }
 
@@ -211,12 +247,12 @@ export default function ({ parentElement, setTriggerValue }) {
 
   // Streamlit memanggil fungsi ini lagi setiap halaman dimuat ulang, jadi yang lama dilepas dulu.
   document.tkLepasBilah?.()
-  const lepasTab = pasangTab()
+  const lepasTab = BARIS.map(pasangTab)
   const detak = setInterval(gambar, 250)
   gambar()
   const lepas = () => {
     clearInterval(detak)
-    lepasTab()
+    lepasTab.forEach((f) => f())
   }
   document.tkLepasBilah = lepas
   return lepas

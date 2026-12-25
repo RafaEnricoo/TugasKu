@@ -510,7 +510,7 @@ body:has(.tk-salinan){user-select:none}
 @media (max-width:1023px){
   :root{--baris-tab:2.900rem}
   [data-testid="stMain"]::-webkit-scrollbar-track{margin-top:7rem}
-  [data-testid="stTopNav"],.tk-tab-aktif{display:none!important}
+  [data-testid="stTopNav"],[data-testid="stHeader"] .tk-tab-aktif{display:none!important}
   [data-testid="stHeader"],.st-key-bilah{height:3.750rem}
   [data-testid="stExpandSidebarButton"],[data-testid="stSidebar"]{display:none!important}
   [data-testid="stMainBlockContainer"]{padding-top:calc(var(--baris-tab) + 2.250rem);padding-bottom:5rem}
@@ -713,3 +713,25 @@ html:not(.tk-pembuka-selesai) .tk-peraga *{animation:none}html:not(.tk-pembuka-s
 @media (max-width:359px){.st-key-menu-hp{padding:0 .150rem}}
 @media (max-width:1023px){[data-testid="stToastContainer"]{top:calc(3.750rem + var(--baris-tab) + .600rem)!important}}
 @media (max-width:359px){.stHtml .tk-peraga article p{font-size:.750rem}.tk-peraga article{padding:.500rem}.tk-peraga small{left:.500rem;right:.500rem}}
+
+/* tab meluncur di baris kedua, untuk tablet tegak dan HP */
+.tk-hp{display:none}
+@media (max-width:1023px){
+  .tk-hp{display:block;position:fixed;left:0;right:0;top:3.750rem;height:var(--baris-tab);z-index:999981;pointer-events:none;overflow:hidden}
+  .stApp:has(.st-key-pintu) .tk-hp{display:none}
+  .tk-hp .tk-tab-aktif i{width:10px;height:10px}
+  .tk-hp .tk-tab-aktif i::before{clip-path:path('M0 10C6 10 10 6 10 0H11V11H0Z')}
+  .tk-hp .tk-tab-aktif .klip-kiri{height:calc(var(--baris-tab) + 1px)}
+  .tk-hp .tk-label{align-items:center;justify-content:center;gap:.450rem;height:var(--baris-tab);padding:0 .900rem}
+  .tk-hp .tk-label p{font-size:1rem;font-weight:500;line-height:1.200;white-space:nowrap}
+  .tk-hp .tk-label [data-testid="stIconMaterial"]{font-size:1.250rem}
+  .stApp:has(>.tk-hp.tk-siap) .st-key-menu-hp a{background:none!important;box-shadow:none!important}
+  .stApp:has(>.tk-hp.tk-siap) .st-key-menu-hp a p{color:#C9DCD2!important;font-weight:500!important}
+  .stApp:has(>.tk-hp.tk-siap) .st-key-menu-hp a [data-testid="stIconMaterial"]{color:#9DBBAE!important}
+}
+@media (max-width:767px){.tk-hp .tk-label{padding:0 .700rem;gap:.350rem}.tk-hp .tk-label p{font-size:.950rem}}
+@media (max-width:700px){
+  .tk-hp .tk-label{flex-direction:column;gap:2px;padding:0}.tk-hp .tk-label p{font-size:clamp(.600rem,3.100vw,.750rem)}
+  .tk-hp .tk-label [data-testid="stIconMaterial"]{font-size:1.350rem}
+  .tk-hp .tk-label.awal p::after{position:absolute;top:.250rem;left:calc(50% + .300rem);margin:0}
+}
