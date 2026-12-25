@@ -6,6 +6,7 @@ import streamlit as st
 import akun
 import tampilan as t
 from jenjang import JENJANG
+from manajer_tugas import MAKS_DATA_DIRI
 from warna import gaya_warna
 
 manajer = t.ambil_manajer()
@@ -25,6 +26,15 @@ def ganti_jenjang() -> None:
 
 def ganti_tingkat() -> None:
     simpan(profil.jenjang, st.session_state[f"tingkat-{profil.jenjang}"] or 0)
+
+
+def simpan_diri(kolom: str) -> None:
+    try:
+        manajer.simpan_data_diri(kolom, st.session_state[f"isi-{kolom}"])
+    except ValueError as galat:
+        st.session_state.galat_diri = str(galat)
+        return
+    t.pesan(f"{kolom.capitalize()} disimpan.")
 
 
 def simpan(jenjang_baru: str, tingkat: int) -> None:
@@ -100,11 +110,8 @@ def baris(nama: str, diarsipkan: bool = False) -> None:
 
 
 nama_akun, _ = t.nama_akun()
-if akun.sudah_masuk():
-    judul = nama_akun or "Akunmu"
-else:
-    judul = "Mode coba" if akun.sedang_coba() else "Profil"
-keterangan = f"{profil.jenjang}, {profil.masa}" if profil.masa else profil.jenjang if profil.diatur else ""
+judul = nama_akun or ("Akunmu" if akun.sudah_masuk() else "Mode coba" if akun.sedang_coba() else "Profil")
+keterangan = escape(profil.ringkas) if profil.diatur else ""
 with st.container(key="papan-tulis"), st.container(horizontal=True, vertical_alignment="center"):
     st.html(f"<h1>{escape(judul)}</h1><p>{keterangan or f'Atur jenjang dan daftar {sebutan}mu di sini.'}</p>")
     st.html(
@@ -116,12 +123,22 @@ with st.container(key="papan-tulis"), st.container(horizontal=True, vertical_ali
     )
 
 kiri, kanan = st.columns([1, 1.9], gap="medium")
-with kiri, st.container(key="profil-jenjang"):
-    st.html("<h2>Jenjang</h2><p>Sebutan di semua halaman ikut menyesuaikan.</p>")
+with kiri, st.container(key="profil-diri"):
+    st.html("<h2>Tentang kamu</h2><p>Sebutan di semua halaman ikut menyesuaikan jenjangmu.</p>")
+    st.text_input(
+        "Nama", value=nama_akun, key="isi-nama", max_chars=MAKS_DATA_DIRI["nama"], placeholder="Nama panggilan",
+        on_change=simpan_diri, args=("nama",),
+    )  # fmt: skip
     st.segmented_control(
         "Jenjang", list(JENJANG), default=profil.jenjang, key="pilih-jenjang", required=True,
-        on_change=ganti_jenjang, width="stretch", label_visibility="collapsed",
+        on_change=ganti_jenjang, width="stretch",
     )  # fmt: skip
+    if jenjang.berjurusan:
+        st.text_input(
+            "Jurusan (opsional)", value=profil.jurusan, key="isi-jurusan", max_chars=MAKS_DATA_DIRI["jurusan"],
+            placeholder="Contoh: Teknik Informatika" if not jenjang.mapel else "Contoh: IPA atau TKJ",
+            on_change=simpan_diri, args=("jurusan",),
+        )  # fmt: skip
     st.selectbox(
         jenjang.satuan,
         list(jenjang.tingkat),
@@ -131,6 +148,8 @@ with kiri, st.container(key="profil-jenjang"):
         key=f"tingkat-{profil.jenjang}",
         on_change=ganti_tingkat,
     )
+    if galat := st.session_state.pop("galat_diri", None):
+        st.html(f'<p class="tk-galat-kertas" role="alert">{escape(galat)}</p>')
 
 with kanan, st.container(key="profil-matkul"):
     st.html(f"<h2>{sebutan.capitalize()}</h2><p>Daftar ini muncul saat kamu menambah tugas.</p>")

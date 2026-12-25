@@ -64,6 +64,7 @@ KOLOM_TAMBAHAN = {
         "pemilik": PEMILIK,
     },
     "fokus": {"pemilik": PEMILIK},
+    "profil": {"nama": "TEXT NOT NULL DEFAULT ''", "jurusan": "TEXT NOT NULL DEFAULT ''"},
     "matkul": {
         # terdaftar: ditambahkan lewat Profil, jadi tetap ada walau belum punya tugas.
         "terdaftar": "INTEGER NOT NULL DEFAULT 0",

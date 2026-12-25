@@ -72,3 +72,18 @@ def test_profil_terpisah_per_akun(database):
     budi.daftarkan_matkul("IPAS")
     ani.ganti_nama_matkul("IPAS", "Sains")
     assert not budi.profil().diatur and budi.daftar_matkul() == ["IPAS"]
+
+
+def test_nama_dan_jurusan(manajer):
+    manajer.simpan_data_diri("jurusan", "  Teknik   Komputer ")
+    manajer.simpan_data_diri("nama", "Ani")
+    manajer.simpan_profil("Kuliah", 5)
+    assert (manajer.profil().nama, manajer.profil().ringkas) == ("Ani", "Teknik Komputer, Semester 5")
+    manajer.simpan_profil("SD", 4)
+    assert manajer.profil().ringkas == "SD, Kelas 4"
+    manajer.simpan_data_diri("nama", "")
+    assert manajer.profil().nama == ""
+    with pytest.raises(ValueError):
+        manajer.simpan_data_diri("nama", "x" * 41)
+    with pytest.raises(KeyError):
+        manajer.simpan_data_diri("pemilik", "222")

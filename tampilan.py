@@ -434,8 +434,8 @@ def catat_fokus(kunci: str) -> None:
 
 
 def nama_akun() -> tuple[str, str]:
-    """Nama dari akun Google dan huruf depannya. Kosong jika tidak login."""
-    nama = (st.user.get("name") or "") if akun.sudah_masuk() else ""
+    """Nama yang diisi di Profil atau nama akun Google, dan huruf depannya. Kosong jika keduanya tidak ada."""
+    nama = ambil_manajer().profil().nama or (akun.sudah_masuk() and st.user.get("name")) or ""
     return nama, nama[:1].upper() if nama[:1].isalnum() else ""
 
 
@@ -448,15 +448,15 @@ def menu_akun() -> None:
     nama, huruf = nama_akun()
     if huruf:
         st.html(f"<style>:root{{--inisial:'{huruf}'}}</style>")
-    kunci = "akun-google" if huruf else "akun-tamu"
+    kunci = "akun-huruf" if huruf else "akun-tamu"
     keluar = False
     with st.container(key=kunci, width="content"), st.popover("Akun", key="akun", on_change="rerun"):
         if akun.sudah_masuk():
             st.html(f"<b>{escape(nama or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
         elif akun.sedang_coba():
-            st.html("<b>Mode coba</b><p>Tugas di sini dihapus 24 jam setelah terakhir dibuka.</p>")
+            st.html(f"<b>{escape(nama or 'Mode coba')}</b><p>Tugas di sini dihapus 24 jam setelah terakhir dibuka.</p>")
         else:
-            st.html("<b>TugasKu</b><p>Tugasmu tersimpan di komputer ini.</p>")
+            st.html(f"<b>{escape(nama or 'TugasKu')}</b><p>Tugasmu tersimpan di komputer ini.</p>")
         ke_profil = st.button("Profil", icon=":material/person:", key="ke-profil", on_click=_tutup_akun, width="stretch")
         if akun.sudah_masuk():
             keluar = st.button("Keluar", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch")

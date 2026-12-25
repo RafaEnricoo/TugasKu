@@ -17,6 +17,7 @@ KOLOM = [
 ]  # fmt: skip
 MAKS_MENIT_FOKUS = 180
 MAKS_NAMA_MATKUL = 60
+MAKS_DATA_DIRI = {"nama": 40, "jurusan": 60}
 MILIK_SENDIRI = "SELECT id FROM tugas WHERE pemilik = ?"
 
 
@@ -222,7 +223,8 @@ class ManajerTugas:
         baris = self._baca("profil")
         if not baris or baris[0]["jenjang"] not in JENJANG:
             return Profil()
-        return Profil(baris[0]["jenjang"], baris[0]["tingkat"], True)
+        isi = baris[0]
+        return Profil(isi["jenjang"], isi["tingkat"], True, isi["nama"], isi["jurusan"])
 
     def simpan_profil(self, jenjang: str, tingkat: int = 0) -> None:
         if jenjang not in JENJANG or (tingkat and tingkat not in JENJANG[jenjang].tingkat):
@@ -231,6 +233,18 @@ class ManajerTugas:
             "INSERT INTO profil (pemilik, jenjang, tingkat) VALUES (?, ?, ?) "
             "ON CONFLICT (pemilik) DO UPDATE SET jenjang = excluded.jenjang, tingkat = excluded.tingkat",
             (self._pemilik, jenjang, tingkat),
+        )
+
+    def simpan_data_diri(self, kolom: str, isi: str) -> None:
+        """Nama atau jurusan. Keduanya boleh kosong."""
+        isi = " ".join(isi.split())
+        if len(isi) > MAKS_DATA_DIRI[kolom]:  # sekaligus memastikan nama kolomnya dikenal
+            raise ValueError(f"Paling banyak {MAKS_DATA_DIRI[kolom]} huruf.")
+        profil = self.profil()
+        self._ubah_data(
+            f"INSERT INTO profil (pemilik, jenjang, tingkat, {kolom}) VALUES (?, ?, ?, ?) "
+            f"ON CONFLICT (pemilik) DO UPDATE SET {kolom} = excluded.{kolom}",
+            (self._pemilik, profil.jenjang, profil.tingkat, isi),
         )
 
     def _matkul_bertugas(self) -> list[str]:
