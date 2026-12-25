@@ -1,10 +1,13 @@
 """Menjalankan aplikasi tanpa browser lewat AppTest."""
 
+import datetime
 import importlib
 
 import pytest
 from conftest import AKAR
+from model import Tugas
 from streamlit.testing.v1 import AppTest
+from tampilan import nama_tebal
 
 HALAMAN = ["halaman/hari_ini.py", "halaman/papan.py", "halaman/kalender.py", "halaman/fokus.py", "halaman/riwayat.py", "halaman/ringkasan.py"]
 
@@ -48,6 +51,13 @@ def test_semua_halaman_terbuka(aplikasi):
         assert not at.exception, halaman
 
 
+def test_nama_di_notifikasi():
+    kini = datetime.date(2026, 12, 25)
+    assert nama_tebal(Tugas("X", "Kuis *bab* 1_a", kini)) == r"**Kuis \*bab\* 1\_a**"
+    panjang = nama_tebal(Tugas("X", "kata " * 30, kini))
+    assert panjang.endswith("…**") and len(panjang) <= 40
+
+
 def test_tombol_selesai(aplikasi):
     mode, at = aplikasi
     if mode == "kosong":
@@ -56,8 +66,9 @@ def test_tombol_selesai(aplikasi):
     id_tugas = int(tombol.key.split("-")[1])
     tombol.click().run()
     assert not at.exception
-    assert at.session_state["manajer"].cari(id_tugas).selesai
-    assert at.toast[0].value == "Tugas dipindah ke Selesai."
+    tugas = at.session_state["manajer"].cari(id_tugas)
+    assert tugas.selesai
+    assert at.toast[0].value == f"{nama_tebal(tugas)} dipindah ke Selesai."
 
 
 def test_isi_data_contoh(aplikasi):

@@ -1,6 +1,7 @@
 """Bagian tampilan yang dipakai bersama oleh semua halaman."""
 
 import datetime
+import re
 from collections.abc import Callable
 from html import escape
 
@@ -34,6 +35,7 @@ BULAN = [
     "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ]  # fmt: skip
 
+MAKS_NAMA = 36  # huruf nama tugas di notifikasi
 MAKS_BLOK = 3  # blok per hari di deretan hari
 
 # Tulisan tombol untuk memindahkan tugas ke status berikutnya.
@@ -107,6 +109,14 @@ def pesan(teks: str, ikon: str = "check") -> None:
     st.session_state.pesan = (teks, ikon)
 
 
+def nama_tebal(tugas: Tugas) -> str:
+    """Nama tugas untuk notifikasi: dipendekkan, dan tanda bacanya tidak dibaca sebagai format teks."""
+    nama = " ".join(tugas.deskripsi.split())
+    if len(nama) > MAKS_NAMA:
+        nama = nama[: MAKS_NAMA - 1].rstrip(" ,.;:") + "…"
+    return "**" + re.sub(r"([!-/:-@\[-`{-~])", r"\\\1", nama) + "**"
+
+
 def tampilkan_pesan() -> None:
     if isi := st.session_state.pop("pesan", None):
         teks, ikon = isi
@@ -139,9 +149,10 @@ def sorot(id_tugas: int) -> None:
 
 
 def aksi_status(id_tugas: int, status: str) -> None:
-    if ambil_manajer().ubah_status(id_tugas, status):
+    manajer = ambil_manajer()
+    if manajer.ubah_status(id_tugas, status):
         sorot(id_tugas)
-        pesan(f"Tugas dipindah ke {STATUS[status]}.")
+        pesan(f"{nama_tebal(manajer.cari(id_tugas))} dipindah ke {STATUS[status]}.")
 
 
 def tulis_cepat() -> None:
@@ -158,7 +169,7 @@ def tulis_cepat() -> None:
         return
     st.session_state.kalimat = ""
     sorot(tugas.id)
-    pesan(f"{tugas.matkul}, deadline {tanggal_panjang(tugas.deadline)}.")
+    pesan(f"{nama_tebal(tugas)} berhasil ditambahkan, deadline {tanggal_pendek(tugas.deadline)}.")
 
 
 def isi_contoh() -> None:
@@ -248,10 +259,10 @@ def _formulir(tugas: Tugas | None, tanggal: datetime.date | None = None) -> None
                 return
             if tugas:
                 manajer.ubah(baru)
-                pesan("Perubahan disimpan.")
+                pesan(f"Perubahan {nama_tebal(baru)} disimpan.")
             else:
                 manajer.tambah(baru)
-                pesan("Tugas ditambahkan.")
+                pesan(f"{nama_tebal(baru)} berhasil ditambahkan.")
             # Warna berlaku untuk semua tugas di mata kuliah itu.
             pindah_matkul = tugas and baru.matkul != tugas.matkul
             if not warna and tugas and not pindah_matkul:
@@ -327,7 +338,7 @@ def dialog_hapus(tugas: Tugas) -> None:
         st.rerun()
     if hapus.button("Hapus tugas", type="primary", width="stretch", key="yakin-hapus"):
         ambil_manajer().hapus(tugas.id)
-        pesan("Tugas dihapus.", "delete")
+        pesan(f"{nama_tebal(tugas)} berhasil dihapus.", "delete")
         st.rerun()
     _dialog_lengkap()
 
@@ -340,8 +351,9 @@ def catat_fokus(kunci: str) -> None:
     hasil = st.session_state[kunci].usai
     if not hasil:
         return
-    if ambil_manajer().catat_fokus(int(hasil["id"]), int(hasil["menit"]), hari_ini()):
-        pesan(f"{hasil['menit']} menit belajar dicatat.", "timer")
+    manajer = ambil_manajer()
+    if manajer.catat_fokus(int(hasil["id"]), int(hasil["menit"]), hari_ini()):
+        pesan(f"{hasil['menit']} menit untuk {nama_tebal(manajer.cari(int(hasil['id'])))} dicatat.", "timer")
     else:
         pesan("Belum sampai satu menit, jadi tidak dicatat.", "timer_off")
 
