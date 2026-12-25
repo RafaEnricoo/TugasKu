@@ -10,8 +10,16 @@ semua = manajer.semua()
 belum = sum(not x.selesai for x in semua)
 
 if not semua:
-    t.kepala("Papan tugas")
-    t.kosong()
+    guna = [None, "Tugas yang sedang kamu kerjakan.", "Sudah dikirim, tinggal menunggu persetujuan.", "Sudah beres. Tercatat juga di Riwayat."]
+    t.kepala("Papan tugas", "Tiap tugas jadi satu kartu. Geser kartunya ke kanan sampai selesai.")
+    with st.container(key="papan"):
+        for kolom, nama, teks in zip(st.columns(4, gap="medium"), STATUS.values(), guna):
+            with kolom:
+                st.html(f'<h2 class="tk-kolom">{nama}<span>0</span></h2>')
+                if teks:
+                    st.html(f'<p class="tk-bayang">{teks}</p>')
+                elif st.button("Tambah tugas pertama", icon=":material/add:", key="tambah-pertama", width="stretch"):
+                    t.dialog_tambah()
     st.stop()
 
 warna = t.warna_matkul()

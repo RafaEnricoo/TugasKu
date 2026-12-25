@@ -17,8 +17,19 @@ kini = hari_ini()
 selesai = manajer.riwayat()
 
 if not selesai:
-    t.kepala("Riwayat")
-    st.html('<p class="tk-hampa">Belum ada tugas yang selesai. Tugas yang kamu tandai selesai akan tercatat di sini.</p>')
+    with st.container(key="papan-tulis"):
+        st.html("<h1>Riwayat</h1><p>Tugas yang kamu tandai selesai terkumpul di sini, lengkap dengan tanggalnya.</p>")
+        rentang = [kini - datetime.timedelta(days=n) for n in range(HARI_TAMPIL - 1, -1, -1)]
+        st.html(t.garis_hari({d: [] for d in rentang}, {}, "Tugas selesai 14 hari terakhir"))
+    belum = len(manajer.semua())
+    ajakan = f"{belum} tugas menunggu diselesaikan." if belum else "Mulai dengan mencatat satu tugas."
+    with st.container(key="riwayat-kosong", horizontal=True, vertical_alignment="center"):
+        st.html(f"<h2>Belum ada yang selesai</h2><p>{ajakan}</p>")
+        if belum:
+            st.page_link("halaman/hari_ini.py", label="Lihat tugas", icon=":material/today:", width="content")
+        elif st.button("Tambah tugas", icon=":material/add:", key="tambah-pertama", type="primary"):
+            t.dialog_tambah()
+    st.html('<ul class="tk-baris-kosong" aria-hidden="true"><li></li><li></li></ul>')
     st.stop()
 
 tercatat = [x for x in selesai if x.selesai_pada]

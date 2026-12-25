@@ -7,16 +7,16 @@ import tampilan as t
 from konfigurasi import hari_ini
 
 HARI_TAMPIL = 14
+CONTOH_KALIMAT = [
+    "Laporan jobsheet 1 #PBO jumat !tinggi",
+    "Kuis bab 3 #Statistika besok",
+    "Presentasi #Bahasa-Inggris 5 hari lagi",
+]
 
 manajer = t.ambil_manajer()
 semua = manajer.semua()
 aktif = [x for x in semua if not x.selesai]
 kini = hari_ini()
-
-if not semua:
-    t.kepala("Hari ini", t.tanggal_panjang(kini))
-    t.kosong()
-    st.stop()
 
 warna = t.warna_matkul()
 terlambat = [x for x in aktif if x.terlambat(kini)]
@@ -24,7 +24,9 @@ dekat = [x for x in aktif if 0 <= x.sisa_hari(kini) <= 1]
 # Tugas yang baru diselesaikan tetap terlihat sebentar, jadi masih bisa dibuka lagi.
 terlihat = [x for x in semua if not x.selesai or x.id == st.session_state.sorot]
 
-if terlambat:
+if not semua:
+    kalimat = "Papanmu masih kosong. Tulis tugas pertamamu dalam satu kalimat."
+elif terlambat:
     kalimat = f"{len(terlambat)} tugas terlambat. Mulai dari {terlambat[0].matkul}."
 elif dekat:
     kalimat = f"{len(dekat)} tugas untuk hari ini dan besok."
@@ -36,6 +38,15 @@ else:
 
 def rentang_hari(awal: int, akhir: int) -> list:
     return [x for x in terlihat if awal <= x.sisa_hari(kini) <= akhir]
+
+
+def contoh_kalimat() -> None:
+    """Contoh yang bisa diklik untuk mengisi kotak tulis cepat, sampai ada tugas pertama."""
+    with st.container(key="contoh", horizontal=True, vertical_alignment="center", gap="small"):
+        st.html("<p>Klik untuk mencoba:</p>", width="content")
+        for n, contoh in enumerate(CONTOH_KALIMAT):
+            st.button(contoh, key=f"contoh-{n}", on_click=st.session_state.update, kwargs={"kalimat": contoh})
+        st.button("Isi data contoh", icon=":material/dataset:", key="isi-contoh", type="tertiary", on_click=t.isi_contoh)
 
 
 def kemajuan() -> str:
@@ -53,7 +64,8 @@ def kemajuan() -> str:
 with st.container(key="papan-tulis"):
     with st.container(horizontal=True, vertical_alignment="center"):
         st.html(f"<h1>{t.tanggal_panjang(kini)}</h1><p>{escape(kalimat)}</p>")
-        st.html(kemajuan(), width=230)
+        if semua:
+            st.html(kemajuan(), width=230)
     with st.form("tulis-cepat", border=False), st.container(horizontal=True, vertical_alignment="center"):
         st.text_input(
             "Tulis cepat",
@@ -66,6 +78,8 @@ with st.container(key="papan-tulis"):
         )
     if galat := st.session_state.pop("galat_kalimat", None):
         st.html(f'<p class="tk-galat" role="alert">{escape(galat)}</p>')
+    if not semua:
+        contoh_kalimat()
     rentang = [kini + datetime.timedelta(days=i) for i in range(HARI_TAMPIL)]
     per_hari = {d: [x for x in aktif if x.deadline == d] for d in rentang}
     st.html(t.garis_hari(per_hari, warna, "Deadline 14 hari ke depan"))
@@ -73,14 +87,24 @@ with st.container(key="papan-tulis"):
 if st.session_state.pop("buka_formulir", False):
     t.dialog_tambah()
 
+if semua:
+    hampa = ["Tidak ada yang terlambat.", "Tidak ada deadline sampai besok.", "Tidak ada deadline lain sepekan ini.", "Belum ada tugas untuk nanti."]
+else:
+    hampa = [
+        "Tugas yang lewat deadline-nya pindah ke sini.",
+        "Tugas yang harus kamu dahulukan.",
+        "Tugas yang bisa mulai kamu cicil.",
+        "Tugas yang deadline-nya masih lama.",
+    ]
 papan = st.container(key="papan")
-for kolom, (judul, isi, pesan_kosong) in zip(
+for kolom, pesan_kosong, (judul, isi) in zip(
     papan.columns(4, gap="medium"),
+    hampa,
     [
-        ("Terlambat", rentang_hari(-99999, -1), "Tidak ada yang terlambat."),
-        ("Hari ini dan besok", rentang_hari(0, 1), "Tidak ada deadline sampai besok."),
-        ("7 hari ke depan", rentang_hari(2, 7), "Tidak ada deadline lain sepekan ini."),
-        ("Berikutnya", rentang_hari(8, 99999), "Belum ada tugas untuk nanti."),
+        ("Terlambat", rentang_hari(-99999, -1)),
+        ("Hari ini dan besok", rentang_hari(0, 1)),
+        ("7 hari ke depan", rentang_hari(2, 7)),
+        ("Berikutnya", rentang_hari(8, 99999)),
     ],
 ):
     with kolom:

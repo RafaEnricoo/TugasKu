@@ -95,8 +95,9 @@ def test_tugas_yang_baru_selesai_masih_bisa_dibuka_lagi(aplikasi):
 def test_tulis_cepat_dari_halaman(aplikasi):
     mode, at = aplikasi
     if mode == "kosong":
-        pytest.skip("Kolomnya muncul setelah ada tugas")
-    at.text_input(key="kalimat").set_value("Esai #stat lusa")
+        at.button(key="contoh-1").click().run()
+        assert at.text_input(key="kalimat").value == "Kuis bab 3 #Statistika besok"
+    at.text_input(key="kalimat").set_value("Esai #Statistika lusa")
     at.button(key="tambah").click().run()
     assert not at.exception
     assert at.text_input(key="kalimat").value == ""

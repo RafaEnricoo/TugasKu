@@ -110,9 +110,22 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 .st-key-yakin-hapus button{background:var(--merah);border-color:var(--merah)}
 .st-key-yakin-hapus button:hover{background:#A92917;border-color:#A92917}
 
-/* kosong */
-.st-key-kosong{border:2px dashed #A9BDB2;border-radius:14px;padding:4rem 1.500rem;text-align:center}
-.st-key-kosong h2{font-size:1.700rem;margin:0;padding:0}.st-key-kosong .stHtml p{color:var(--redup);margin:.500rem 0 1rem}
+/* sebelum ada tugas: bentuk tiap halaman tetap terlihat, isinya garis putus-putus */
+.stHtml .tk-bayang{display:grid;place-items:center;min-height:8rem;margin:.500rem 0 0;padding:1rem 1.250rem;border:2px dashed #A9BDB2;border-radius:10px;color:var(--redup);text-align:center;text-wrap:balance}
+.st-key-papan .st-key-tambah-pertama button{min-height:8rem;margin-top:.500rem;border:2px dashed var(--hijau);border-radius:10px;background:none;color:var(--hijau);font-weight:600}
+.st-key-papan .st-key-tambah-pertama button:hover{background:#fff}
+.st-key-contoh{margin-top:-.250rem}
+.st-key-contoh button{min-height:2.250rem;padding:.250rem .800rem;background:none;border:1px solid #3E6F60;color:#D5E5DC}
+.st-key-contoh button:hover{background:#2A5C4E;border-color:#5C8C7D;color:#fff}
+.st-key-contoh .st-key-isi-contoh{margin-left:auto}.st-key-contoh .st-key-isi-contoh button{border-color:transparent;color:var(--kuning)}
+.st-key-riwayat-kosong{padding:1.500rem 1.750rem!important;border:2px dashed #A9BDB2!important;background:none!important}
+.st-key-riwayat-kosong h2{font-size:1.350rem;margin:0;padding:0}.st-key-riwayat-kosong .stHtml p{color:var(--redup);margin:.300rem 0 0}
+.st-key-riwayat-kosong a{padding:.550rem 1rem;border:1px solid var(--garis);border-radius:8px;background:#fff}
+.stHtml .tk-baris-kosong{list-style:none;margin:0;padding:0;display:grid;gap:.500rem}
+.tk-baris-kosong li{height:4.250rem;margin:0;border:2px dashed #A9BDB2;border-radius:10px;opacity:.6}.tk-baris-kosong li+li{opacity:.3}
+.tk-bentuk{display:flex;gap:1rem;margin:1rem 0 .750rem}.tk-bentuk i{border:2px dashed #A9BDB2;border-radius:6px}
+.tk-bentuk.tegak{height:13rem;align-items:flex-end;justify-content:space-around;border-bottom:1px solid #A9BDB2}.tk-bentuk.tegak i{width:min(14%,4rem);height:var(--u);border-bottom:0;border-radius:6px 6px 0 0}
+.tk-bentuk.datar{height:13rem;flex-direction:column;justify-content:space-around}.tk-bentuk.datar i{width:var(--u);height:1.750rem}
 
 /* kalender: papan tulis jadi kepala kalender dinding, tanggalnya menempel di bawahnya */
 .st-key-hal-kalender .st-key-papan-tulis{padding-bottom:0;border:1px solid var(--papan)}
@@ -175,7 +188,7 @@ h1{font-size:2.500rem;font-weight:700;line-height:1.05;padding:0;margin:0}
 .st-key-papan-tulis .tk-angka div{color:#BFD5CA;max-width:8.500rem;line-height:1.300}
 .st-key-papan-tulis .tk-angka b{color:var(--kapur);font-size:2.500rem}
 .st-key-papan-tulis .tk-angka .lewat b{color:#FFB4A6}
-.tk-tahap{display:flex;gap:3px;height:2.250rem;border-radius:8px;overflow:hidden!important;margin-top:.500rem}
+.tk-tahap{background:#2A5C4E;display:flex;gap:3px;height:2.250rem;border-radius:8px;overflow:hidden!important;margin-top:.500rem}
 .stHtml .tk-tahap-daftar,.stHtml .tk-kunci,.stHtml .tk-matkul,.stHtml .tk-minggu{list-style:none;margin:0;padding:0}
 .stHtml .tk-tahap-daftar{display:flex;flex-wrap:wrap;gap:.400rem 2.250rem;margin-top:.900rem;color:#D5E5DC;font-size:.950rem}
 .tk-tahap-daftar li{margin:0;display:flex;align-items:center;gap:.450rem}.tk-tahap-daftar b{color:var(--kapur);font-weight:700}

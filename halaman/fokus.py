@@ -7,24 +7,18 @@ import tampilan as t
 from konfigurasi import hari_ini
 from warna import gaya_warna, tulisan
 
+WARNA_KOSONG = "#2A5C4E"
+
 manajer = t.ambil_manajer()
 semua = manajer.semua()
 aktif = [x for x in semua if not x.selesai]
 kini = hari_ini()
 
-if not aktif:
-    t.kepala("Fokus")
-    if semua:
-        st.html('<p class="tk-hampa">Semua tugas sudah selesai.</p>')
-    else:
-        t.kosong()
-    st.stop()
-
 nama = {x.id: f"{x.matkul}: {x.deskripsi}" for x in aktif}
 awal = st.session_state.pop("fokus_ke", None)
 if awal in nama:
     st.session_state.tugas_fokus = awal
-elif st.session_state.get("tugas_fokus") not in nama:
+elif aktif and st.session_state.get("tugas_fokus") not in nama:
     st.session_state.tugas_fokus = aktif[0].id
 
 
@@ -35,21 +29,33 @@ def pilih_tugas() -> None:
     )  # fmt: skip
 
 
-t.kepala("Fokus", "Satu tugas, satu timer, kerjakan sampai bunyi", pilih_tugas)
-tugas = manajer.cari(st.session_state.tugas_fokus)
 warna = t.warna_matkul()
-t.komponen("fokus")(
-    key="timer",
-    data={
+if aktif:
+    t.kepala("Fokus", "Satu tugas, satu timer, kerjakan sampai bunyi", pilih_tugas)
+    tugas = manajer.cari(st.session_state.tugas_fokus)
+    isi_timer = {
         "id": tugas.id,
         "nama": nama[tugas.id],
         "matkul": tugas.matkul,
         "tugas": tugas.deskripsi,
         "warna": warna[tugas.matkul],
         "tulisan": tulisan(warna[tugas.matkul]),
-    },
-    on_usai_change=lambda: t.catat_fokus("timer"),
+    }
+else:
+    t.kepala("Fokus", "Satu tugas, satu timer, kerjakan sampai bunyi")
+    tugas = None
+    isi_timer = {
+        "kosong": True,
+        "matkul": "Semua tugas selesai" if semua else "Belum ada tugas",
+        "tugas": "Tambah satu tugas, lalu kerjakan di sini.",
+        "warna": WARNA_KOSONG,
+        "tulisan": "#FFFFFF",
+    }
+timer = t.komponen("fokus")(
+    key="timer", data=isi_timer, on_usai_change=lambda: t.catat_fokus("timer"), on_tambah_change=lambda: None
 )
+if timer.tambah:
+    t.dialog_tambah()
 
 hari = [kini - datetime.timedelta(days=n) for n in range(6, -1, -1)]
 sesi = [s for s in manajer.sesi_fokus(hari[0]) if s.tanggal <= kini]
@@ -82,11 +88,14 @@ def grafik_pekan() -> str:
 langkah, kolom_hari, pekan = st.columns(3, gap="medium")
 with langkah, st.container(key="fokus-langkah", height="stretch"):
     st.html("<h2>Yang harus dikerjakan</h2>")
-    t.rincian(tugas)
-    st.button(
-        "Tandai tugas selesai", icon=":material/check:", key=f"selesai-{tugas.id}",
-        on_click=t.aksi_status, args=(tugas.id, "Complete"),
-    )  # fmt: skip
+    if tugas:
+        t.rincian(tugas)
+        st.button(
+            "Tandai tugas selesai", icon=":material/check:", key=f"selesai-{tugas.id}",
+            on_click=t.aksi_status, args=(tugas.id, "Complete"),
+        )  # fmt: skip
+    else:
+        st.html('<p class="tk-hampa">Langkah kecil dari tugas yang kamu pilih akan muncul di sini, siap dicentang.</p>')
 with kolom_hari, st.container(key="fokus-hari", height="stretch"):
     st.html(f"<h2>Hari ini<span>{sum(s.menit for s in sesi_kini)} menit</span></h2>{daftar_sesi()}")
 with pekan, st.container(key="fokus-pekan", height="stretch"):

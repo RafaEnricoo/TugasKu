@@ -490,19 +490,6 @@ def garis_hari(per_hari: dict[datetime.date, list[Tugas]], warna: dict[str, str]
     )
 
 
-def kosong() -> None:
-    """Dipakai saat belum ada satu pun tugas."""
-    with st.container(key="kosong"):
-        st.html(
-            "<h2>Belum ada tugas</h2>"
-            "<p>Catat tugas pertamamu, atau isi dengan data contoh untuk melihat cara kerjanya.</p>"
-        )
-        with st.container(horizontal=True, horizontal_alignment="center"):
-            if st.button("Tambah tugas", type="primary", icon=":material/add:", key="tambah-pertama"):
-                dialog_tambah()
-            st.button("Isi data contoh", icon=":material/dataset:", on_click=isi_contoh)
-
-
 def _label_rincian(tugas: Tugas) -> str:
     """Ringkasan isi tambahan pada kartu. Kosong jika tugasnya sederhana."""
     bagian = [f"{tugas.langkah_selesai}/{len(tugas.langkah)} langkah"] if tugas.langkah else []

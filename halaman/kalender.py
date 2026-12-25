@@ -13,11 +13,6 @@ manajer = t.ambil_manajer()
 semua = manajer.semua()
 kini = hari_ini()
 
-if not semua:
-    t.kepala("Kalender")
-    t.kosong()
-    st.stop()
-
 awal = st.session_state.setdefault("bulan", kini.replace(day=1))
 
 
@@ -31,7 +26,7 @@ def ke_bulan_ini() -> None:
     st.session_state.bulan = kini.replace(day=1)
 
 
-def navigasi() -> None:
+def tombol_simpan() -> None:
     st.download_button(
         "Simpan ke kalender HP",
         buat_ics(semua, datetime.datetime.now(WIB)),
@@ -42,6 +37,11 @@ def navigasi() -> None:
         width="content",
         on_click="ignore",
     )
+
+
+def navigasi() -> None:
+    if semua:
+        tombol_simpan()
     with st.container(horizontal=True, gap="xsmall", width="content", key="geser"):
         st.button("", icon=":material/chevron_left:", help="Bulan sebelumnya", key="mundur", on_click=geser, args=(-1,))
         st.button("Bulan ini", key="kini", on_click=ke_bulan_ini)
@@ -50,7 +50,9 @@ def navigasi() -> None:
 
 bulan_ini = [x for x in semua if (x.deadline.year, x.deadline.month) == (awal.year, awal.month)]
 usai = sum(x.selesai for x in bulan_ini)
-if not bulan_ini:
+if not semua:
+    kalimat = "Klik sebuah tanggal untuk mencatat deadline di hari itu."
+elif not bulan_ini:
     kalimat = "Belum ada deadline bulan ini."
 elif usai == len(bulan_ini):
     kalimat = f"{len(bulan_ini)} deadline, semuanya sudah selesai."
@@ -67,7 +69,9 @@ def sel(tanggal: datetime.date) -> str:
     isi = [x for x in semua if x.deadline == tanggal]
     kelas = ["luar"] if tanggal.month != awal.month else []
     kelas += ["kini"] if tanggal == kini else ["lalu"] if tanggal < kini else []
-    kelas += [] if isi else ["hampa"]
+    # Di HP, hari yang hampa disembunyikan. Selama belum ada tugas, hari mendatang tetap tampil supaya bisa diklik.
+    if not isi and (semua or tanggal < kini or tanggal.month != awal.month):
+        kelas.append("hampa")
     tugas = "".join(
         f'<li class="{"usai" if x.selesai else "lewat" if x.terlambat(kini) else ""}" '
         f'style="{gaya_warna(warna[x.matkul])};--n:{urutan[x.id]}"><button data-tugas="{x.id}">'

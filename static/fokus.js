@@ -115,7 +115,7 @@ export default function ({ data, parentElement, setTriggerValue }) {
     cari('.tk-timer-matkul').textContent = istirahat ? 'Istirahat' : (s || data).matkul
     cari('.tk-timer-tugas').textContent = istirahat ? 'Jauh dari layar sebentar, minum, regangkan badan.' : (s || data).tugas
     wadah.classList.toggle('jalan', jalan)
-    cari('.utama').textContent = !s ? (istirahat ? 'Mulai istirahat' : 'Mulai fokus') : jalan ? 'Jeda' : 'Lanjutkan'
+    cari('.utama').textContent = !s ? (istirahat ? 'Mulai istirahat' : data.kosong ? 'Tambah tugas' : 'Mulai fokus') : jalan ? 'Jeda' : 'Lanjutkan'
     cari('.akhiri').textContent = istirahat ? 'Akhiri' : 'Akhiri dan catat'
     cari('.akhiri').hidden = !s
     cari('.tk-timer-pilih').hidden = Boolean(s)
@@ -140,6 +140,8 @@ export default function ({ data, parentElement, setTriggerValue }) {
       atur(Number(tombol.dataset.menit), 'istirahat' in tombol.dataset)
     } else if (tombol.dataset.ubah) {
       atur(menit + LANGKAH * Number(tombol.dataset.ubah), rehat)
+    } else if (tombol.classList.contains('utama') && data.kosong && !s && !rehat) {
+      setTriggerValue('tambah', true)
     } else if (tombol.classList.contains('utama')) {
       siapkanSuara()
       if (!s) simpan({ ...data, menit, istirahat: rehat, berakhir: Date.now() + menit * 60000 })

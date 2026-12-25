@@ -14,11 +14,6 @@ manajer = t.ambil_manajer()
 semua = manajer.semua()
 kini = hari_ini()
 
-if not semua:
-    t.kepala("Ringkasan")
-    t.kosong()
-    st.stop()
-
 
 def senin(tanggal: datetime.date) -> datetime.date:
     return tanggal - datetime.timedelta(days=tanggal.weekday())
@@ -36,7 +31,9 @@ sepekan = sum(0 <= x.sisa_hari(kini) <= 7 for x in aktif)
 sesi = [s for s in manajer.sesi_fokus(senin_ini - 3 * PEKAN) if s.tanggal <= kini]
 
 per_minggu = Counter(max(senin(x.deadline), senin_ini) for x in aktif)
-if per_minggu:
+if not semua:
+    kalimat = "Grafiknya mulai terisi setelah kamu mencatat tugas."
+elif per_minggu:
     padat = min(per_minggu, key=lambda d: (-per_minggu[d], d))
     kapan = "minggu ini" if padat == senin_ini else f"minggu {t.tanggal_pendek(padat)}"
     kalimat = f"Paling padat {kapan}: {per_minggu[padat]} tugas harus selesai."
@@ -51,6 +48,12 @@ def tahap() -> str:
     bar = "".join(f'<i style="flex:{n}" class="t{k}"></i>' for k, (_, n) in enumerate(urutan) if n)
     daftar = "".join(f'<li><i class="t{k}"></i><b>{n}</b>{nama}</li>' for k, (nama, n) in enumerate(urutan))
     return f'<div class="tk-tahap" aria-hidden="true">{bar}</div><ul class="tk-tahap-daftar">{daftar}</ul>'
+
+
+def bentuk(jenis: str, ukuran: list[int], teks: str) -> str:
+    """Garis putus-putus berbentuk grafiknya, dipakai selama belum ada tugas."""
+    garis = "".join(f'<i style="--u:{u}%"></i>' for u in ukuran)
+    return f'<div class="tk-bentuk {jenis}" aria-hidden="true">{garis}</div><p class="tk-hampa">{teks}</p>'
 
 
 def beban() -> str:
@@ -123,7 +126,7 @@ def kebiasaan() -> str:
 
 def silang() -> str:
     jumlah = Counter((x.prioritas, x.status) for x in semua)
-    puncak = max(jumlah.values())
+    puncak = max(jumlah.values(), default=1)
     baris = ""
     for p, nama in PRIORITAS.items():
         sel = "".join(
@@ -151,9 +154,9 @@ with st.container(key="papan-tulis"):
 
 kiri, kanan = st.columns(2, gap="medium")
 with kiri, st.container(key="grafik-minggu", height="stretch"):
-    st.html(judul("Beban per minggu", "Jumlah deadline, dihitung mulai Senin") + beban())
+    st.html(judul("Beban per minggu", "Jumlah deadline, dihitung mulai Senin") + (beban() if semua else bentuk("tegak", [35, 60, 90, 50, 25], "Kelihatan minggu mana yang paling padat.")))
 with kanan, st.container(key="grafik-matkul", height="stretch"):
-    st.html(judul("Per mata kuliah", "Sisa terbanyak di atas, waktu belajar 4 minggu terakhir") + per_matkul())
+    st.html(judul("Per mata kuliah", "Sisa terbanyak di atas, waktu belajar 4 minggu terakhir") + (per_matkul() if semua else bentuk("datar", [90, 65, 45, 25], "Kelihatan mata kuliah mana yang sisanya paling banyak.")))
 
 kiri, kanan = st.columns(2, gap="medium")
 with kiri, st.container(key="grafik-fokus", height="stretch"):
@@ -165,11 +168,12 @@ with kiri, st.container(key="grafik-fokus", height="stretch"):
 with kanan, st.container(key="grafik-silang", height="stretch"):
     with st.container(horizontal=True, vertical_alignment="center"):
         st.html(judul("Status dan prioritas", "Jumlah tugas"))
-        st.download_button(
-            "Unduh CSV",
-            manajer.tabel().to_csv(index=False).encode("utf-8-sig"),
-            file_name=f"tugasku-{kini.isoformat()}.csv",
-            mime="text/csv",
-            icon=":material/download:",
-        )
+        if semua:
+            st.download_button(
+                "Unduh CSV",
+                manajer.tabel().to_csv(index=False).encode("utf-8-sig"),
+                file_name=f"tugasku-{kini.isoformat()}.csv",
+                mime="text/csv",
+                icon=":material/download:",
+            )
     st.html(silang())
