@@ -328,10 +328,13 @@ def lanjut_edit() -> None:
 
 @st.dialog("Hapus tugas ini?")
 def dialog_hapus(tugas: Tugas) -> None:
+    belajar = ambil_manajer().menit_per_tugas().get(tugas.id)
+    ingat = f"Catatan belajarnya, {belajar} menit, ikut terhapus." if belajar else ""
+    ingat = f"{ingat} Tugas yang sudah dihapus tidak bisa dikembalikan.".strip()
     st.html(
         f'<div class="tk-dihapus" style="{gaya_warna(warna_matkul()[tugas.matkul])}"><b>{escape(tugas.matkul)}</b>'
         f"<p>{escape(tugas.deskripsi)}</p><span>{teks_deadline(tugas)[0]}</span></div>"
-        '<p class="tk-ingat">Tugas yang sudah dihapus tidak bisa dikembalikan.</p>'
+        f'<p class="tk-ingat">{ingat}</p>'
     )
     batal, hapus = st.columns(2)
     if batal.button("Batal", width="stretch"):
@@ -340,6 +343,33 @@ def dialog_hapus(tugas: Tugas) -> None:
         ambil_manajer().hapus(tugas.id)
         pesan(f"{nama_tebal(tugas)} berhasil dihapus.", "delete")
         st.rerun()
+    _dialog_lengkap()
+
+
+@st.dialog("Keluar dari TugasKu")
+def dialog_keluar() -> None:
+    coba_saja = akun.sedang_coba()
+    if coba_saja:
+        st.html(
+            '<p class="tk-tanya">Hapus papan coba ini?</p>'
+            '<p class="tk-ingat">Tugas yang kamu tulis di sini ikut terhapus dan tidak bisa dikembalikan.</p>'
+        )
+    else:
+        st.html(
+            '<p class="tk-tanya">Yakin mau keluar?</p>'
+            '<p class="tk-ingat">Tugasmu tetap tersimpan. Masuk lagi dengan akun Google yang sama untuk membukanya.</p>'
+        )
+    batal, keluar = st.columns(2)
+    if batal.button("Batal", width="stretch", key="batal-keluar"):
+        st.rerun()
+    if coba_saja:
+        yakin = keluar.button("Hapus dan keluar", type="primary", width="stretch", key="yakin-hapus")
+    else:
+        yakin = keluar.button("Keluar", type="primary", width="stretch", key="yakin-keluar")
+    if yakin:
+        akun.keluar()
+        if coba_saja:
+            st.rerun()
     _dialog_lengkap()
 
 
@@ -368,10 +398,12 @@ def menu_akun() -> None:
     with st.container(key=kunci, width="content"), st.popover("Akun", key="akun"):
         if akun.sudah_masuk():
             st.html(f"<b>{escape(nama or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
-            st.button("Keluar", icon=":material/logout:", key="keluar", on_click=akun.keluar, width="stretch")
+            tombol = st.button("Keluar", icon=":material/logout:", key="keluar", width="stretch")
         else:
             st.html("<b>Mode coba</b><p>Tugas di sini dihapus 24 jam setelah terakhir dibuka.</p>")
-            st.button("Kembali ke halaman masuk", key="keluar", on_click=akun.keluar, width="stretch")
+            tombol = st.button("Kembali ke halaman masuk", key="keluar", width="stretch")
+    if tombol:
+        dialog_keluar()
 
 
 def bilah_atas(menu: list, halaman) -> None:

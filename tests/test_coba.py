@@ -59,5 +59,6 @@ def test_dibuka_lagi_setelah_dimuat_ulang(monkeypatch):
     lagi = buka()
     assert len(lagi.session_state["manajer"].semua()) == 14
     lagi.button(key="keluar").click().run()
+    lagi.button(key="yakin-hapus").click().run()
     assert not lagi.exception and "manajer" not in lagi.session_state
     assert "manajer" not in buka().session_state

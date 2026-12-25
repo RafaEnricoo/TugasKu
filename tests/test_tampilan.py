@@ -37,6 +37,8 @@ def test_halaman_masuk(aplikasi):
         return
     assert len(at.session_state["manajer"].semua()) == 15
     at.button(key="keluar").click().run()
+    assert "manajer" in at.session_state
+    at.button(key="yakin-hapus").click().run()
     assert not at.exception
     assert "manajer" not in at.session_state
     at.button(key="masuk-google").click().run()

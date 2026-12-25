@@ -395,6 +395,9 @@ body:has(.tk-salinan){user-select:none}
 [data-testid="stDialog"] [data-testid="InputInstructions"]{display:none}
 .tk-dihapus{border:1px solid var(--garis);border-left:5px solid var(--w);border-radius:0 10px 10px 0;padding:.700rem 1rem;background:color-mix(in srgb,var(--w) 7%,#fff)}
 .tk-dihapus b{font-size:.875rem;font-weight:650;color:var(--g)}.stHtml .tk-dihapus p{margin:.050rem 0;font-size:1.100rem;font-weight:600;overflow-wrap:anywhere}.tk-dihapus span{font-size:.875rem;color:var(--redup)}
+/* menu akun tidak ikut menggantung di atas konfirmasi keluar */
+body:has(.tk-tanya) [data-testid="stPopoverBody"]{visibility:hidden;animation:none}
+.stHtml .tk-tanya{margin:0;font-size:1.150rem;font-weight:600}.stHtml .tk-tanya+.tk-ingat{margin-top:.250rem}
 .stHtml .tk-ingat{margin:.900rem 0 .250rem;font-size:.950rem;color:var(--redup)}
 
 /* pesan singkat di pojok: garis kuningnya menyusut sampai pesan hilang */
