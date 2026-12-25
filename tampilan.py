@@ -452,11 +452,17 @@ def menu_akun() -> None:
     keluar = False
     with st.container(key=kunci, width="content"), st.popover("Akun", key="akun", on_change="rerun"):
         if akun.sudah_masuk():
-            st.html(f"<b>{escape(nama or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
+            judul, ket = nama or "Akunmu", st.user.get("email") or ""
         elif akun.sedang_coba():
-            st.html(f"<b>{escape(nama or 'Mode coba')}</b><p>Tugas di sini dihapus 24 jam setelah terakhir dibuka.</p>")
+            judul, ket = nama or "Mode coba", "Tugas di sini dihapus 24 jam setelah terakhir dibuka."
         else:
-            st.html(f"<b>{escape(nama or 'TugasKu')}</b><p>Tugasmu tersimpan di komputer ini.</p>")
+            judul, ket = nama or "TugasKu", "Tugasmu tersimpan di komputer ini."
+        profil = ambil_manajer().profil()
+        jenjang = f"<span>{escape(profil.ringkas)}</span>" if profil.diatur else ""
+        st.html(
+            f'<div class="tk-akun"><i class="{"huruf" if huruf else ""}" aria-hidden="true"></i>'
+            f"<div><b>{escape(judul)}</b><p>{escape(ket)}</p>{jenjang}</div></div>"
+        )
         ke_profil = st.button("Profil", icon=":material/person:", key="ke-profil", on_click=_tutup_akun, width="stretch")
         if akun.sudah_masuk():
             keluar = st.button("Keluar", icon=":material/logout:", key="keluar", on_click=_tutup_akun, width="stretch")

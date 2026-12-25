@@ -535,7 +535,22 @@ body:has(.st-key-hal-profil) .st-key-akun button{box-shadow:0 0 0 2px var(--papa
 .st-key-akun button:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
 .st-key-akun button>*{opacity:0}
 .st-key-akun button:is(:focus,:active){background-color:#fff}.st-key-akun-huruf .st-key-akun button{background-image:none}.st-key-akun-huruf .st-key-akun button::after{content:var(--inisial,"");position:absolute;inset:0;display:grid;place-items:center;color:var(--papan);font:700 1.200rem Bricolage,sans-serif}
-[data-testid="stPopoverBody"] .stHtml b{font-weight:650}[data-testid="stPopoverBody"] .stHtml p{margin:.150rem 0 0;color:var(--redup);font-size:.925rem;overflow-wrap:anywhere;max-width:16rem}
+/* menu akun: kepala terang supaya lepas dari bilah dan papan yang hijau */
+[data-testid="stPopoverBody"]{width:19rem;min-width:0;margin-top:.600rem;max-width:calc(100vw - 1.500rem);padding:0!important;border:0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(10,34,27,.18),0 18px 44px -12px rgba(10,34,27,.45)}
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"]{gap:.250rem;padding-bottom:.500rem}
+.tk-akun{display:flex;align-items:center;gap:.900rem;margin-bottom:.250rem;padding:1.150rem 1.150rem 1.100rem;background:#E3EDE7;color:var(--tinta)}
+.tk-akun>div{min-width:0}
+.tk-akun i{flex:none;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--papan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%23CFE2D8'%3E%3Ccircle cx='20' cy='14.800' r='5.600'/%3E%3Cpath d='M9.500 29.300c0-4.600 4.700-7 10.500-7s10.500 2.400 10.500 7c0 1.200-.8 2-2 2h-17c-1.200 0-2-.8-2-2z'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:0 0 0 2px #E3EDE7,0 0 0 4px var(--kuning)}
+.tk-akun i.huruf{background-image:none}.tk-akun i.huruf::after{content:var(--inisial,"");color:var(--kapur);font:700 1.450rem Bricolage,sans-serif}
+.tk-akun b{display:block;font:700 1.150rem/1.250 Bricolage,sans-serif;letter-spacing:-.010em;overflow-wrap:anywhere}
+.tk-akun p{margin:.150rem 0 0;color:var(--redup);font-size:.850rem;line-height:1.400;overflow-wrap:anywhere}
+.tk-akun span{display:inline-block;margin-top:.500rem;padding:.100rem .550rem;border-radius:6px;background:#fff;color:var(--hijau);font-size:.800rem;font-weight:600;line-height:1.350rem}
+[data-testid="stPopoverBody"] [data-testid="stButton"]{padding:0 .500rem}
+[data-testid="stPopoverBody"] [data-testid="stButton"] button{justify-content:flex-start;min-height:2.750rem;padding:0 .750rem;border:0;border-radius:10px;background:none;color:var(--tinta);transition:background-color .15s}
+[data-testid="stPopoverBody"] [data-testid="stButton"] button>div{justify-content:flex-start}
+[data-testid="stPopoverBody"] [data-testid="stButton"] button [data-testid="stIconMaterial"]{margin-right:.350rem;color:var(--hijau);font-size:1.350rem;transition:transform .2s cubic-bezier(.3,1.600,.6,1)}
+[data-testid="stPopoverBody"] [data-testid="stButton"] button:hover{background:#E8F0EB}[data-testid="stPopoverBody"] [data-testid="stButton"] button:hover [data-testid="stIconMaterial"]{transform:translateX(2px)}
+[data-testid="stPopoverBody"] .st-key-keluar button,[data-testid="stPopoverBody"] .st-key-keluar button [data-testid="stIconMaterial"]{color:var(--merah)}[data-testid="stPopoverBody"] .st-key-keluar button:hover{background:#FBEBE8}
 
 /* halaman masuk: papan tulis di kiri, peraga di kanan */
 .stApp:has(.st-key-pintu) [data-testid="stHeader"]{display:none}
