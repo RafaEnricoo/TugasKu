@@ -102,12 +102,14 @@ function pasangTab() {
   pantau.observe(kepala.querySelector('[data-testid="stToolbar"]'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] })
   const ukuran = new ResizeObserver(ukur)
   menu().forEach((m) => ukuran.observe(m))
+  const jaga = setInterval(ukur, 400) // Safari tidak melapor saat angka merah di tab hilang
   kepala.addEventListener('click', klik)
   addEventListener('resize', ukur)
   samakan(false)
   return () => {
     pantau.disconnect()
     ukuran.disconnect()
+    clearInterval(jaga)
     kepala.removeEventListener('click', klik)
     removeEventListener('resize', ukur)
   }
