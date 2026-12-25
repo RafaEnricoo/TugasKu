@@ -562,7 +562,7 @@ body:has(.st-key-hal-profil) .st-key-akun button{box-shadow:0 0 0 2px var(--papa
 
 /* halaman masuk: papan tulis di kiri, peraga di kanan */
 .stApp:has(.st-key-pintu) [data-testid="stHeader"]{display:none}
-[data-testid="stMainBlockContainer"]:has(.st-key-pintu){padding:0}
+[data-testid="stMainBlockContainer"]:has(.st-key-pintu){padding:0}[data-testid="stMainBlockContainer"]:has(.st-key-pintu)>[data-testid="stVerticalBlock"]{gap:0}
 .st-key-pintu{display:grid;grid-template-columns:minmax(26rem,5fr) 7fr;gap:0;min-height:100vh;min-height:100dvh}
 .st-key-pintu>*{min-width:0;width:auto!important;height:100%}
 .st-key-pintu-masuk{height:100%;justify-content:center;gap:2rem;padding:3rem clamp(1.500rem,4.500vw,5rem);background:radial-gradient(120% 90% at 100% 0,var(--papan2),var(--papan) 60%)}
