@@ -7,7 +7,7 @@ const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
 
 const MENU = '[data-testid="stTopNavLink"]'
 const GERAK = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' }
-const LEKUK = 10
+const LEKUK = 22 // sama dengan lebar lengkung di gaya.css
 
 // Tab aktif adalah lapisan di atas menu, berisi salinan tulisan berwarna gelap. Lapisan itu
 // dipotong di tepi kiri dan kanan tab, jadi warna tulisan berganti tepat saat tab melewatinya.
