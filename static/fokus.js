@@ -12,6 +12,7 @@ const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
 
 let suara
 function siapkanSuara() {
+  if (!window.AudioContext) return // tanpa suara pun timernya tetap jalan
   suara ??= new AudioContext()
   suara.resume()
   document.tkBunyi = bunyikan // dipakai juga oleh penanda di bilah atas
