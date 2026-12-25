@@ -523,6 +523,12 @@ def komponen(nama: str) -> Callable:
     return st.components.v2.component(f"tugasku_{nama}", js=js, isolate_styles=False)
 
 
+def bar(nama: str, persen: int) -> None:
+    """Bar kemajuan. Elemennya selalu sama dan hanya nilainya yang diganti, jadi bar meluncur dari posisi terakhir."""
+    st.html(f"<style>:root{{--isi-{nama}:{persen}%}}</style>")
+    st.html(f'<div class="tk-bar" aria-hidden="true"><i style="--isi:var(--isi-{nama})"></i></div>')
+
+
 def rincian(tugas: Tugas) -> None:
     """Langkah yang bisa dicentang, catatan, dan tautan."""
     manajer = ambil_manajer()
@@ -532,10 +538,11 @@ def rincian(tugas: Tugas) -> None:
 
     if tugas.langkah:
         persen = round(100 * tugas.langkah_selesai / len(tugas.langkah))
-        st.html(
-            f'<p class="tk-langkah"><b>Langkah</b><span>{tugas.langkah_selesai} dari {len(tugas.langkah)}</span></p>'
-            f'<div class="tk-bar"><i style="width:{persen}%"></i></div>'
-        )
+        with st.container(gap=None, key="kemajuan-langkah"):
+            st.html(
+                f'<p class="tk-langkah"><b>Langkah</b><span>{tugas.langkah_selesai} dari {len(tugas.langkah)}</span></p>'
+            )
+            bar(f"tugas-{tugas.id}", persen)
         with st.container(gap="xsmall", key="daftar-langkah"):
             for x in tugas.langkah:
                 kunci = f"langkah-{x.id}"

@@ -38,7 +38,7 @@
 .st-key-hal-fokus .tk-pekan i{animation:masuk-tegak .6s cubic-bezier(.2,.8,.3,1) calc(var(--n)*60ms + 400ms) backwards;transform-origin:50% 100%}
 .st-key-hal-fokus .tk-pekan b{animation:masuk-pudar .3s ease-out calc(var(--n)*60ms + 750ms) backwards}
 .st-key-hal-fokus .tk-sesi li{animation:masuk-kanan .4s cubic-bezier(.2,.8,.3,1) calc(var(--n)*70ms + 350ms) backwards}
-.st-key-hal-fokus .tk-bar i{animation:masuk-datar .7s cubic-bezier(.2,.8,.3,1) .35s backwards;transform-origin:0 50%}
+.st-key-kemajuan .tk-bar i,.st-key-hal-fokus .tk-bar i{animation:masuk-isi .9s cubic-bezier(.2,.8,.3,1) .35s backwards}
 
 /* Riwayat: baris masuk dari kiri, urut dari yang terbaru */
 .st-key-hal-riwayat [class*="st-key-riwayat-"]{animation:masuk-kanan .45s cubic-bezier(.2,.8,.3,1) calc(var(--m,0)*70ms + 150ms) backwards}
@@ -53,3 +53,4 @@
 .tk-kebiasaan i{animation:masuk-letup .36s cubic-bezier(.2,.8,.3,1) calc(var(--n)*50ms + 300ms) backwards}
 .tk-silang tbody tr{animation:masuk-kanan .4s cubic-bezier(.2,.8,.3,1) calc(var(--b,0)*70ms + 400ms) backwards}
 .tk-silang tr:nth-child(2){--b:1}.tk-silang tr:nth-child(3){--b:2}.tk-silang tr:nth-child(4){--b:3}
+@keyframes masuk-isi{from{transform:translateX(-100%)}}

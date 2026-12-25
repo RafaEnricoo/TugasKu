@@ -44,23 +44,18 @@ def contoh_kalimat() -> None:
         st.button("Isi data contoh", icon=":material/dataset:", key="isi-contoh", type="tertiary", on_click=t.isi_contoh)
 
 
-def kemajuan() -> str:
-    """Bar kemajuan yang bergerak dari nilai sebelumnya ke nilai sekarang."""
+def kemajuan() -> None:
     selesai = len(semua) - len(aktif)
-    persen = round(100 * selesai / len(semua))
-    dari = 0 if st.session_state.masuk else st.session_state.get("persen_lalu", persen)
-    st.session_state.persen_lalu = persen
-    return (
-        f'<div class="tk-maju" style="--dari:{dari}%;--ke:{persen}%"><p><b>{selesai}</b> dari {len(semua)} selesai</p>'
-        f'<div role="progressbar" aria-label="Tugas selesai" aria-valuenow="{persen}"><i></i></div></div>'
-    )
+    with st.container(gap=None, key="kemajuan", width=230):
+        st.html(f"<p><b>{selesai}</b> dari {len(semua)} selesai</p>")
+        t.bar("semua", round(100 * selesai / len(semua)))
 
 
 with st.container(key="papan-tulis"):
     with st.container(horizontal=True, vertical_alignment="center"):
         st.html(f"<h1>{t.tanggal_panjang(kini)}</h1><p>{escape(kalimat)}</p>")
         if semua:
-            st.html(kemajuan(), width=230)
+            kemajuan()
     with st.form("tulis-cepat", border=False), st.container(horizontal=True, vertical_alignment="center"):
         st.text_input(
             "Tulis cepat",
