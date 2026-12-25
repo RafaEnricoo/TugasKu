@@ -31,7 +31,7 @@ def pilih_tugas() -> None:
 
 warna = t.warna_matkul()
 if aktif:
-    t.kepala("Fokus", "Satu tugas, satu timer, kerjakan sampai bunyi", pilih_tugas)
+    t.kepala("Fokus", "Satu tugas, satu timer", pilih_tugas)
     tugas = manajer.cari(st.session_state.tugas_fokus)
     isi_timer = {
         "id": tugas.id,
@@ -42,12 +42,12 @@ if aktif:
         "tulisan": tulisan(warna[tugas.matkul]),
     }
 else:
-    t.kepala("Fokus", "Satu tugas, satu timer, kerjakan sampai bunyi")
+    t.kepala("Fokus", "Satu tugas, satu timer")
     tugas = None
     isi_timer = {
         "kosong": True,
         "matkul": "Semua tugas selesai" if semua else "Belum ada tugas",
-        "tugas": "Tambah satu tugas, lalu kerjakan di sini.",
+        "tugas": "Yuk, tambah satu tugas dulu, lalu kerjakan di sini.",
         "warna": WARNA_KOSONG,
         "tulisan": "#FFFFFF",
     }
