@@ -1,14 +1,13 @@
 """Bagian tampilan yang dipakai bersama oleh semua halaman."""
 
 import datetime
-import tempfile
 from collections.abc import Callable
 from html import escape
-from pathlib import Path
 
 import streamlit as st
 
 import akun
+import coba
 from data_contoh import isi_data_contoh
 from database import Database
 from konfigurasi import (
@@ -46,18 +45,26 @@ def pasang_gaya() -> None:
 
 
 def ambil_manajer() -> ManajerTugas:
-    """Satu manajer per sesi. Pada mode coba, databasenya juga satu per sesi."""
+    """Satu manajer per sesi. Pada mode coba, databasenya satu per browser."""
     if "manajer" not in st.session_state:
         if akun.sedang_coba():
-            st.session_state.folder_demo = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-            lokasi = Path(st.session_state.folder_demo.name) / "demo.db"
+            lokasi = coba.lokasi(st.session_state.coba)
         else:
             lokasi = LOKASI_DB
+        baru = akun.sedang_coba() and not lokasi.exists()
         online = akun.sudah_masuk() and not akun.sedang_coba() and akun.database_online()
         st.session_state.manajer = ManajerTugas(online or Database(lokasi), akun.pemilik())
-        if akun.sedang_coba():
+        if baru:
             isi_data_contoh(st.session_state.manajer, hari_ini())
     return st.session_state.manajer
+
+
+def ingat_coba() -> None:
+    """Titipkan kode papan coba ke browser, atau hapus kodenya jika papan coba sudah ditutup."""
+    kode = st.session_state.get("coba", "")
+    if kode:
+        coba.perpanjang(kode)
+    komponen("ingat-coba")(key="ingat-coba", data={"kode": kode, "detik": coba.UMUR})
 
 
 # ---------- teks ----------
@@ -351,7 +358,7 @@ def menu_akun() -> None:
             st.html(f"<b>{escape(nama or 'Akunmu')}</b><p>{escape(st.user.get('email') or '')}</p>")
             st.button("Keluar", icon=":material/logout:", key="keluar", on_click=akun.keluar, width="stretch")
         else:
-            st.html("<b>Mode coba</b><p>Tugas di sini hilang setelah halaman dimuat ulang.</p>")
+            st.html("<b>Mode coba</b><p>Tugas di sini dihapus 24 jam setelah terakhir dibuka.</p>")
             st.button("Kembali ke halaman masuk", key="keluar", on_click=akun.keluar, width="stretch")
 
 

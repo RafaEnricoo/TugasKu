@@ -17,6 +17,7 @@ menu = [
     st.Page("halaman/riwayat.py", title="Riwayat", icon=":material/history:"),
     st.Page("halaman/ringkasan.py", title="Ringkasan", icon=":material/monitoring:"),
 ]
+akun.lanjutkan_coba()
 belum_masuk = akun.perlu_masuk()
 halaman = st.navigation(menu, position="hidden" if belum_masuk else "top")
 if belum_masuk:
@@ -24,6 +25,7 @@ if belum_masuk:
     pintu.tampilkan()
     st.stop()
 tampilan.ambil_manajer().segarkan()
+tampilan.ingat_coba()
 tampilan.siapkan_animasi(halaman.title)
 tampilan.bilah_atas(menu, halaman)
 tampilan.tampilkan_pesan()

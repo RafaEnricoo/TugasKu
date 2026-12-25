@@ -3,6 +3,7 @@
 import streamlit as st
 
 import akun
+import coba
 import tampilan
 
 # Demo di sisi kanan. Gerakannya ada di gaya.css, bagian "halaman masuk".
@@ -23,6 +24,7 @@ PERAGA = """
 
 
 def tampilkan() -> None:
+    coba.bersihkan()
     with st.container(key="pintu"):
         with st.container(key="pintu-masuk"):
             st.html(
@@ -39,7 +41,8 @@ def tampilkan() -> None:
                 st.button("Coba tanpa akun", key="masuk-coba", width="stretch", on_click=akun.mulai_coba)
                 if st.session_state.pop("belum_aktif", False):
                     st.html('<p role="alert" class="tk-belum">Login Google belum diaktifkan. Pakai Coba tanpa akun dulu.</p>')
-            st.html("<small>Mode coba berisi tugas contoh dan hilang setelah halaman dimuat ulang.</small>")
+            st.html("<small>Mode coba berisi tugas contoh dan dihapus 24 jam setelah terakhir dibuka.</small>")
         with st.container(key="pintu-peraga"):
             st.html(PERAGA)
+    tampilan.ingat_coba()
     tampilan.komponen("pembuka")(key="pembuka")

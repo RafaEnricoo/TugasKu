@@ -3,6 +3,7 @@ import secrets
 import sys
 import tomllib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,11 +12,15 @@ sys.path.insert(0, str(AKAR))
 
 
 @pytest.fixture(autouse=True)
-def jauh_dari_data_asli(monkeypatch):
+def jauh_dari_data_asli(monkeypatch, tmp_path):
     """Tes tidak boleh menyentuh database online yang asli, walaupun kuncinya ada di komputer ini."""
     import akun
+    import coba
 
     monkeypatch.setattr(akun, "database_online", lambda: None)
+    monkeypatch.setattr(akun, "login_aktif", lambda: False)
+    monkeypatch.setattr(akun.st, "context", SimpleNamespace(cookies={}))  # AppTest tidak punya cookie
+    monkeypatch.setattr(coba, "FOLDER", tmp_path / "coba")
 
 
 def pytest_generate_tests(metafunc):

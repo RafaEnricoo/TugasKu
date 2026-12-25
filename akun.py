@@ -3,6 +3,7 @@
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 
+import coba
 import konfigurasi
 
 
@@ -34,7 +35,16 @@ def database_online():
 
 
 def sedang_coba() -> bool:
-    return st.session_state.get("coba", False)
+    return "coba" in st.session_state
+
+
+def lanjutkan_coba() -> None:
+    """Buka lagi papan coba milik browser ini setelah halamannya dimuat ulang."""
+    if sedang_coba() or sudah_masuk() or st.session_state.get("coba_ditutup"):
+        return
+    kode = st.context.cookies.get(coba.KUE, "")
+    if (login_aktif() or konfigurasi.MODE_DEMO) and coba.masih_ada(kode):
+        st.session_state.coba = kode
 
 
 def sudah_masuk() -> bool:
@@ -55,11 +65,14 @@ def pemilik() -> str:
 
 def mulai_coba() -> None:
     st.session_state.pop("manajer", None)
-    st.session_state.coba = True
+    st.session_state.coba = coba.kode_baru()
 
 
 def keluar() -> None:
     st.session_state.pop("manajer", None)
-    if st.session_state.pop("coba", False):
+    if kode := st.session_state.pop("coba", ""):
+        coba.hapus(kode)
+        # Cookie yang dibaca server baru berubah setelah halaman dimuat ulang, jadi penutupannya dicatat di sini.
+        st.session_state.coba_ditutup = True
         return
     st.logout()
