@@ -1,7 +1,12 @@
 // Bilah atas: tab aktif yang meluncur, dan timer fokus yang terlihat dari halaman mana pun.
 const KUNCI = 'tugasku-fokus'
+const HABIS = 'tugasku-habis' // ditulis juga oleh fokus.js
 const TENANG = matchMedia('(prefers-reduced-motion: reduce)')
 const baca = () => JSON.parse(sessionStorage.getItem(KUNCI) || 'null')
+const belumDilihat = () => {
+  const h = JSON.parse(sessionStorage.getItem(HABIS) || 'null')
+  return h && !h.dilihat ? h : null
+}
 const simpan = (s) => sessionStorage.setItem(KUNCI, JSON.stringify(s))
 const sisa = (s) => (s.berakhir ? Math.max(0, s.berakhir - Date.now()) : s.sisa)
 
@@ -146,16 +151,40 @@ export default function ({ parentElement, setTriggerValue }) {
   }
   const [putar, waktu] = wadah.querySelectorAll('button')
 
+  // Saat pengguna sedang di tab lain, judul tab ikut memberi tahu.
+  function judulTab(h) {
+    const JUDUL = 'Waktunya habis! | TugasKu'
+    if (h && document.hidden) {
+      if (document.title === JUDUL) return
+      document.tkJudul = document.title
+      document.title = JUDUL
+    } else if (document.tkJudul) {
+      if (document.title === JUDUL) document.title = document.tkJudul
+      document.tkJudul = null
+    }
+  }
+
   function gambar() {
     const s = baca()
+    const h = s ? null : belumDilihat()
+    judulTab(h)
     // Di halaman Fokus, timer besarnya yang bekerja.
-    wadah.hidden = !s || Boolean(document.querySelector('.tk-timer'))
+    wadah.hidden = !(s || h) || Boolean(document.querySelector('.tk-timer'))
+    wadah.classList.toggle('habis', Boolean(h))
+    putar.hidden = Boolean(h)
     if (wadah.hidden) return
+    if (h) {
+      wadah.classList.remove('jalan', 'genting')
+      waktu.textContent = 'Waktu habis'
+      waktu.title = h.istirahat ? 'Istirahat selesai' : h.nama
+      waktu.setAttribute('aria-label', `Waktu habis, buka halaman Fokus: ${waktu.title}`)
+      return
+    }
     const ms = sisa(s)
     if (s.berakhir && ms === 0) {
       sessionStorage.removeItem(KUNCI)
+      sessionStorage.setItem(HABIS, JSON.stringify(s))
       document.tkBunyi?.()
-      wadah.hidden = true
       if (!s.istirahat) setTriggerValue('usai', { id: s.id, menit: s.menit })
       return
     }
@@ -166,6 +195,7 @@ export default function ({ parentElement, setTriggerValue }) {
     putar.title = s.berakhir ? 'Jeda timer' : 'Lanjutkan timer'
     putar.setAttribute('aria-label', putar.title)
     wadah.classList.toggle('jalan', Boolean(s.berakhir))
+    wadah.classList.toggle('genting', Boolean(s.berakhir) && detik <= 10)
     wadah.style.setProperty('--maju', `${100 - ms / (s.menit * 600)}%`)
   }
 
@@ -175,7 +205,7 @@ export default function ({ parentElement, setTriggerValue }) {
     simpan(s.berakhir ? { ...s, sisa: sisa(s), berakhir: null } : { ...s, berakhir: Date.now() + s.sisa })
     gambar()
   }
-  waktu.onclick = () => setTriggerValue('buka', true)
+  waktu.onclick = () => setTriggerValue('buka', { id: (baca() || belumDilihat())?.id ?? null })
 
   // Streamlit memanggil fungsi ini lagi setiap halaman dimuat ulang, jadi yang lama dilepas dulu.
   document.tkLepasBilah?.()

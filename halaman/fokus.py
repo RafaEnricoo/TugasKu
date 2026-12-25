@@ -19,7 +19,10 @@ awal = st.session_state.pop("fokus_ke", None)
 if awal in nama:
     st.session_state.tugas_fokus = awal
 elif aktif and st.session_state.get("tugas_fokus") not in nama:
-    st.session_state.tugas_fokus = aktif[0].id
+    # Streamlit melupakan pilihan saat pindah halaman, jadi yang terakhir diingat sendiri.
+    terakhir = st.session_state.get("fokus_terakhir")
+    st.session_state.tugas_fokus = terakhir if terakhir in nama else aktif[0].id
+st.session_state.fokus_terakhir = st.session_state.get("tugas_fokus")
 
 
 def pilih_tugas() -> None:
@@ -51,9 +54,19 @@ else:
         "warna": WARNA_KOSONG,
         "tulisan": "#FFFFFF",
     }
+
+
+def tuntaskan() -> None:
+    """Tombol "Tugasnya selesai" di layar selesai. Tugasnya bisa saja sudah dihapus dari halaman lain."""
+    hasil = st.session_state.timer.tuntas
+    if hasil and manajer.cari(int(hasil["id"])):
+        t.aksi_status(int(hasil["id"]), "Complete")
+
+
 timer = t.komponen("fokus")(
-    key="timer", data=isi_timer, on_usai_change=lambda: t.catat_fokus("timer"), on_tambah_change=lambda: None
-)
+    key="timer", data=isi_timer, on_usai_change=lambda: t.catat_fokus("timer"),
+    on_tambah_change=lambda: None, on_tuntas_change=tuntaskan,
+)  # fmt: skip
 if timer.tambah:
     t.dialog_tambah()
 

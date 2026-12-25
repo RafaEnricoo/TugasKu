@@ -505,6 +505,7 @@ def bilah_atas(menu: list, halaman) -> None:
             with st.container(key=f"hp-{i}-{'kini' if h.title == halaman.title else 'lain'}"):
                 st.page_link(h, label=h.title.replace(" tugas", ""), icon=h.icon)
     if hasil.buka:
+        st.session_state.fokus_ke = hasil.buka["id"]
         st.switch_page("halaman/fokus.py")
 
 
