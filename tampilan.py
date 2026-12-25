@@ -53,7 +53,8 @@ def ambil_manajer() -> ManajerTugas:
             lokasi = Path(st.session_state.folder_demo.name) / "demo.db"
         else:
             lokasi = LOKASI_DB
-        st.session_state.manajer = ManajerTugas(Database(lokasi), akun.pemilik())
+        online = akun.sudah_masuk() and not akun.sedang_coba() and akun.database_online()
+        st.session_state.manajer = ManajerTugas(online or Database(lokasi), akun.pemilik())
         if akun.sedang_coba():
             isi_data_contoh(st.session_state.manajer, hari_ini())
     return st.session_state.manajer

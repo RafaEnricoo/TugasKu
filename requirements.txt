@@ -1,2 +1,3 @@
 streamlit[auth]>=1.69,<2
 pandas
+psycopg[binary,pool]>=3.2,<4

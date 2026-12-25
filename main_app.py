@@ -23,6 +23,7 @@ if belum_masuk:
     st.session_state.pop("halaman", None)
     pintu.tampilkan()
     st.stop()
+tampilan.ambil_manajer().segarkan()
 tampilan.siapkan_animasi(halaman.title)
 tampilan.bilah_atas(menu, halaman)
 tampilan.tampilkan_pesan()

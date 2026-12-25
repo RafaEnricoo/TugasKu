@@ -51,7 +51,7 @@ def test_langkah(manajer):
     assert manajer.ubah_status(tugas.id, "In Progress")
     assert [(x.teks, x.selesai) for x in manajer.semua()[0].langkah] == [("satu", True), ("dua", False)]
     manajer.hapus(tugas.id)
-    assert manajer._db.ambil("SELECT * FROM langkah") == []
+    assert manajer._db.ambil_semua([("SELECT * FROM langkah", ())])[0] == []
 
 
 def test_tugas_berulang(manajer):

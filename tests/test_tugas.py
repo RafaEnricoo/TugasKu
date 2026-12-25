@@ -1,5 +1,4 @@
 import datetime
-import sqlite3
 
 import pytest
 
@@ -75,7 +74,7 @@ def test_isian_berbahaya_disimpan_sebagai_teks(manajer):
 
 
 def test_perintah_gagal_dibatalkan(manajer):
-    with pytest.raises(sqlite3.IntegrityError):
+    with pytest.raises(Exception, match="(?i)not.null"):
         manajer._db.jalankan("INSERT INTO tugas (matkul) VALUES ('x')")
     assert manajer.semua() == []
 

@@ -4,7 +4,6 @@ import datetime
 
 import pytest
 
-from database import Database
 from manajer_tugas import ManajerTugas
 from model import Langkah, Tugas
 
@@ -12,8 +11,8 @@ KINI = datetime.date(2026, 12, 25)
 
 
 @pytest.fixture
-def berdua(tmp_path):
-    db = Database(tmp_path / "bersama.db")
+def berdua(database):
+    db = database
     return ManajerTugas(db, "ani"), ManajerTugas(db, "budi")
 
 

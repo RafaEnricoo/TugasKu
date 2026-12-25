@@ -15,6 +15,24 @@ def login_aktif() -> bool:
         return False
 
 
+@st.cache_resource(show_spinner=False)
+def _buka_online(alamat: str, password: str):
+    from database_online import DatabaseOnline
+
+    return DatabaseOnline(alamat, password)
+
+
+def database_online():
+    """Database bersama untuk semua akun, atau None jika bagian [database] di secrets.toml belum diisi."""
+    try:
+        isi = st.secrets.get("database", {})
+    except StreamlitSecretNotFoundError:
+        return None
+    if not (isi.get("url") and isi.get("password")):
+        return None
+    return _buka_online(isi["url"], isi["password"])
+
+
 def sedang_coba() -> bool:
     return st.session_state.get("coba", False)
 
